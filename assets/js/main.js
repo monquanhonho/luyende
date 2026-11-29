@@ -215,6 +215,7 @@ function renderHeader() {
                     ${navLink('index.html?subject=ANH', subParam === 'ANH', '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tiếng Anh')}
                     ${navLink('index.html?subject=LY', subParam === 'LY', '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Vật Lý')}
                     ${navLink('index.html?subject=HOA', subParam === 'HOA', '<span class="w-2 h-2 rounded-full bg-rose-500"></span> Hóa Học')}
+                    ${navLink('leaderboard.html', page === 'leaderboard', '<i class="fa-solid fa-trophy text-amber-500"></i> Đua Top')}
                     ${user ? navLink('history.html', page === 'history', '<i class="fa-solid fa-chart-line"></i> Kết Quả Của Tôi') : ''}
                     ${user && user.role === 'admin' ? `
                         <a href="admin.html" class="ml-1 px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${page === 'admin' ? 'bg-amber-500 text-white shadow-sm' : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'}">
@@ -223,6 +224,9 @@ function renderHeader() {
                 </nav>
 
                 <div class="flex items-center gap-3">
+                    <a href="leaderboard.html" class="md:hidden px-3 py-1.5 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 flex items-center gap-1.5" title="Bảng Vàng Đua Top">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> Đua Top
+                    </a>
                     ${user ? `
                         <div class="flex items-center gap-3 pl-2 pr-3 py-1.5 rounded-2xl bg-slate-100/80 border border-slate-200/70">
                             <div class="w-8 h-8 rounded-xl flex items-center justify-center font-bold text-sm ${user.role === 'admin' ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white'}">
@@ -2014,6 +2018,344 @@ async function initAdminPage() {
 }
 
 // ==========================================================
+// BẢNG VÀNG ĐUA TOP HỌC SINH (leaderboard.html)
+// ==========================================================
+async function initLeaderboardPage() {
+    const client = getSb();
+    const container = document.getElementById('leaderboardContainer');
+    if (!container) return;
+    if (!client) {
+        container.innerHTML = `
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
+            <h3 class="text-lg font-bold text-slate-800">Chưa kết nối cơ sở dữ liệu</h3>
+        </div>`;
+        return;
+    }
+
+    const curUser = getCurrentUser();
+    const curSub = getQueryParam('subject');
+
+    const [{ data: subjects }, { data: attempts }] = await Promise.all([
+        client.from('subjects').select('*').order('id'),
+        client.from('exam_attempts')
+            .select('*, users(id, username, fullname, class_name, role), exams(id, title, subject_id, subjects(id, code, name))')
+            .order('completed_at', { ascending: false })
+    ]);
+
+    const subList = subjects || [];
+    const allAttempts = attempts || [];
+
+    // Lọc theo môn nếu có
+    const filteredAttempts = curSub 
+        ? allAttempts.filter(a => a.exams?.subjects?.code === curSub)
+        : allAttempts;
+
+    // Tổng hợp dữ liệu từng học sinh
+    const studentMap = {};
+    filteredAttempts.forEach(att => {
+        const u = att.users;
+        if (!u || u.role === 'admin') return; // Không xếp hạng tài khoản admin
+        const uid = u.id;
+        if (!studentMap[uid]) {
+            studentMap[uid] = {
+                user: u,
+                attemptsCount: 0,
+                bestScore: 0,
+                totalScore: 0,
+                bestTime: 999999,
+                bestExamTitle: '',
+                subjectCounts: {},
+                lastAttemptAt: att.completed_at
+            };
+        }
+        const s = parseFloat(att.score || 0);
+        studentMap[uid].attemptsCount++;
+        studentMap[uid].totalScore += s;
+        if (s > studentMap[uid].bestScore) {
+            studentMap[uid].bestScore = s;
+            studentMap[uid].bestTime = att.time_spent_seconds || 0;
+            studentMap[uid].bestExamTitle = att.exams?.title || '';
+        } else if (s === studentMap[uid].bestScore) {
+            if ((att.time_spent_seconds || 0) < studentMap[uid].bestTime) {
+                studentMap[uid].bestTime = att.time_spent_seconds || 0;
+                studentMap[uid].bestExamTitle = att.exams?.title || '';
+            }
+        }
+        const subName = att.exams?.subjects?.name;
+        if (subName) {
+            studentMap[uid].subjectCounts[subName] = (studentMap[uid].subjectCounts[subName] || 0) + 1;
+        }
+    });
+
+    const ranked = Object.values(studentMap).map(st => {
+        st.avgScore = st.attemptsCount > 0 ? (st.totalScore / st.attemptsCount) : 0;
+        return st;
+    }).sort((a, b) => {
+        if (b.bestScore !== a.bestScore) return b.bestScore - a.bestScore;
+        if (b.avgScore !== a.avgScore) return b.avgScore - a.avgScore;
+        if (b.attemptsCount !== a.attemptsCount) return b.attemptsCount - a.attemptsCount;
+        return a.bestTime - b.bestTime;
+    });
+
+    const activeSubObj = subList.find(s => s.code === curSub);
+    const subTitle = activeSubObj ? `Môn ${activeSubObj.name}` : 'Toàn Hệ Thống (Tất Cả Môn)';
+
+    // Tìm thứ hạng của học sinh đang đăng nhập
+    const myRankIdx = curUser ? ranked.findIndex(r => Number(r.user.id) === Number(curUser.id)) : -1;
+    const myRankItem = myRankIdx >= 0 ? ranked[myRankIdx] : null;
+
+    // Tabs chuyển môn
+    const tabsHtml = `
+    <div class="flex flex-wrap items-center gap-2 mb-8 bg-slate-100/80 p-1.5 rounded-2xl w-fit">
+        <a href="leaderboard.html" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${!curSub ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+            <i class="fa-solid fa-trophy text-amber-500"></i> Toàn Diện
+        </a>
+        ${subList.map(s => {
+            const act = curSub === s.code;
+            return `
+            <a href="leaderboard.html?subject=${encodeURIComponent(s.code)}" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${act ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                <i class="fa-solid ${esc(s.icon)}"></i> ${esc(s.name)}
+            </a>`;
+        }).join('')}
+    </div>`;
+
+    const formatTimeShort = (sec) => {
+        if (!sec || sec > 90000) return '—';
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}'${String(s).padStart(2, '0')}s`;
+    };
+
+    const getBadgeInfo = (rank, best) => {
+        if (rank === 1) return { title: '👑 Thủ Khoa Vàng', bg: 'bg-amber-100 text-amber-900 border-amber-300' };
+        if (rank === 2) return { title: '🥈 Á Khoa 1', bg: 'bg-slate-100 text-slate-800 border-slate-300' };
+        if (rank === 3) return { title: '🥉 Á Khoa 2', bg: 'bg-orange-100 text-orange-900 border-orange-300' };
+        if (best >= 9.0) return { title: '🔥 Chiến Thần 9+', bg: 'bg-rose-100 text-rose-800 border-rose-200' };
+        if (best >= 8.0) return { title: '⭐ Cao Thủ Luyện Đề', bg: 'bg-indigo-100 text-indigo-800 border-indigo-200' };
+        return { title: '🚀 Thí Sinh Triển Vọng', bg: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+    };
+
+    // Nếu chưa có học sinh nào nộp bài
+    if (ranked.length === 0) {
+        container.innerHTML = `
+        <div class="space-y-6">
+            <div class="text-center py-6">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 text-xs font-bold mb-3">
+                    <i class="fa-solid fa-crown text-amber-500"></i> Bảng Vàng Đua Top THPT Quốc Gia 2026
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-black text-slate-900">Bảng Vàng Đua Top Học Sinh</h1>
+                <p class="text-slate-500 text-sm mt-2">Vinh danh các thủ khoa có thành tích luyện đề xuất sắc nhất • ${subTitle}</p>
+            </div>
+            ${tabsHtml}
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-sm">
+                <div class="w-20 h-20 rounded-3xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto text-3xl mb-4 shadow-sm ring-8 ring-amber-50/50">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h3 class="text-xl font-extrabold text-slate-900">Chưa có bài thi nào được ghi nhận trên bảng vàng ${subTitle}!</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
+                    Hãy là học sinh đầu tiên nộp bài để bước lên bục vinh quang dẫn đầu toàn hệ thống.
+                </p>
+                <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm shadow-md transition">
+                    <i class="fa-solid fa-fire"></i> Vào Luyện Đề Để Chiếm Top 1 Ngay
+                </a>
+            </div>
+        </div>`;
+        return;
+    }
+
+    // Top 3
+    const top1 = ranked[0];
+    const top2 = ranked[1];
+    const top3 = ranked[2];
+
+    const renderPodiumItem = (st, rank, placeClass, crownHtml, medalIcon, heightClass) => {
+        if (!st) return `<div class="hidden sm:block flex-1"></div>`;
+        const initial = (st.user.fullname || 'U').charAt(0).toUpperCase();
+        return `
+        <div class="flex-1 flex flex-col items-center ${placeClass}">
+            <div class="relative mb-3 flex flex-col items-center">
+                ${crownHtml}
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl flex items-center justify-center text-xl sm:text-2xl font-black text-white shadow-lg ${rank === 1 ? 'bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 ring-4 ring-amber-300/60' : (rank === 2 ? 'bg-gradient-to-tr from-slate-400 to-slate-600 ring-4 ring-slate-200' : 'bg-gradient-to-tr from-amber-700 to-orange-600 ring-4 ring-orange-200')}">
+                    ${esc(initial)}
+                </div>
+                <div class="absolute -bottom-2 px-2.5 py-0.5 rounded-full text-[11px] font-black text-white shadow-md flex items-center gap-1 ${rank === 1 ? 'bg-amber-500' : (rank === 2 ? 'bg-slate-600' : 'bg-orange-700')}">
+                    ${medalIcon} #${rank}
+                </div>
+            </div>
+            <div class="w-full ${heightClass} p-4 sm:p-5 rounded-3xl text-center flex flex-col justify-between shadow-sm">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-sm sm:text-base truncate" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
+                    <div class="text-[11px] text-slate-400 font-medium truncate">${esc(st.user.class_name || 'Học sinh')}</div>
+                </div>
+                <div class="my-3">
+                    <div class="text-2xl sm:text-3xl font-black ${rank === 1 ? 'text-amber-600' : (rank === 2 ? 'text-slate-700' : 'text-orange-700')}">
+                        ${st.bestScore.toFixed(2)}<span class="text-xs font-bold text-slate-400">/10</span>
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Điểm cao nhất</div>
+                </div>
+                <div class="pt-3 border-t border-slate-200/60 flex items-center justify-around text-[11px] text-slate-500 font-semibold">
+                    <span><i class="fa-solid fa-list-check text-indigo-500"></i> ${st.attemptsCount} đề</span>
+                    <span><i class="fa-regular fa-clock text-indigo-500"></i> ${formatTimeShort(st.bestTime)}</span>
+                </div>
+            </div>
+        </div>`;
+    };
+
+    container.innerHTML = `
+    <div class="space-y-8">
+        <!-- Tiêu đề Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 text-xs font-bold mb-2">
+                    <i class="fa-solid fa-crown text-amber-500"></i> Bảng Vàng Đua Top THPT Quốc Gia 2026
+                </div>
+                <h1 class="text-3xl font-black text-slate-900">Bảng Xếp Hạng Đua Top Học Sinh</h1>
+                <p class="text-slate-500 text-sm mt-1">Vinh danh những gương mặt xuất sắc dẫn đầu phòng luyện đề • ${subTitle}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> Vào Luyện Đề Để Đua Top
+                </a>
+            </div>
+        </div>
+
+        ${tabsHtml}
+
+        <!-- Bục vinh quang Top 3 (Podium) -->
+        <div class="bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 p-6 sm:p-10 rounded-3xl text-white shadow-xl relative overflow-hidden">
+            <div class="text-center mb-8 relative z-10">
+                <span class="text-xs uppercase tracking-widest text-amber-400 font-black flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-star"></i> Bục Vinh Quang Thủ Khoa <i class="fa-solid fa-star"></i>
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black mt-1">Top 3 Thí Sinh Xuất Sắc Nhất</h2>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-end justify-center gap-4 sm:gap-6 relative z-10 max-w-3xl mx-auto">
+                <!-- Rank 2 -->
+                ${renderPodiumItem(
+                    top2, 2, 'order-2 sm:order-1',
+                    '<div class="text-slate-300 text-xl mb-1"><i class="fa-solid fa-award"></i></div>',
+                    '<i class="fa-solid fa-medal"></i>',
+                    'bg-white border-2 border-slate-200 h-64'
+                )}
+
+                <!-- Rank 1 (Thủ khoa) -->
+                ${renderPodiumItem(
+                    top1, 1, 'order-1 sm:order-2 z-20 sm:-translate-y-4',
+                    '<div class="text-amber-400 text-2xl mb-1 animate-bounce"><i class="fa-solid fa-crown"></i></div>',
+                    '<i class="fa-solid fa-trophy"></i>',
+                    'bg-gradient-to-b from-amber-50/95 via-white to-amber-50/90 border-2 border-amber-400 ring-4 ring-amber-300/40 h-72'
+                )}
+
+                <!-- Rank 3 -->
+                ${renderPodiumItem(
+                    top3, 3, 'order-3 sm:order-3',
+                    '<div class="text-orange-400 text-xl mb-1"><i class="fa-solid fa-award"></i></div>',
+                    '<i class="fa-solid fa-medal"></i>',
+                    'bg-white border-2 border-orange-200 h-60'
+                )}
+            </div>
+        </div>
+
+        <!-- Banner vị trí của học sinh hiện tại (nếu đã đăng nhập) -->
+        ${curUser ? `
+        <div class="p-5 rounded-2xl border ${myRankIdx >= 0 ? 'bg-indigo-50/80 border-indigo-200' : 'bg-slate-50 border-slate-200'} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl ${myRankIdx >= 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-500'} flex items-center justify-center font-black text-lg shadow-sm">
+                    ${myRankIdx >= 0 ? `#${myRankIdx + 1}` : '<i class="fa-solid fa-user-clock"></i>'}
+                </div>
+                <div>
+                    <div class="text-xs font-bold ${myRankIdx >= 0 ? 'text-indigo-900' : 'text-slate-700'}">
+                        ${esc(curUser.fullname)} • <span class="font-normal text-slate-500">${esc(curUser.class_name || 'Học sinh')}</span>
+                    </div>
+                    <div class="text-sm font-extrabold text-slate-900 mt-0.5">
+                        ${myRankIdx >= 0
+                            ? `Bạn đang xếp hạng <strong class="text-indigo-600">#${myRankIdx + 1}</strong> • Điểm cao nhất: <strong class="text-emerald-600">${myRankItem.bestScore.toFixed(2)}</strong> • Đã nộp ${myRankItem.attemptsCount} đề thi`
+                            : `Bạn chưa hoàn thành đề thi nào trong mục ${subTitle}. Hãy bắt đầu làm bài ngay để ghi tên lên bảng vàng!`}
+                    </div>
+                </div>
+            </div>
+            <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-indigo-700 font-bold text-xs transition shrink-0 flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-bolt text-amber-500"></i> ${myRankIdx >= 0 ? 'Luyện thêm để nâng hạng' : 'Bắt đầu đua top ngay'}
+            </a>
+        </div>` : ''}
+
+        <!-- Bảng Danh Sách Đầy Đủ -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-list-ol text-indigo-600"></i> Bảng Xếp Hạng Đầy Đủ (${ranked.length} Thí Sinh)
+                </h3>
+                <span class="text-xs text-slate-400 font-semibold">Tự động cập nhật 24/7</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70">
+                            <th class="py-4 px-6 text-center w-16">Hạng</th>
+                            <th class="py-4 px-4">Thí Sinh</th>
+                            <th class="py-4 px-3 text-center">Đề đã làm</th>
+                            <th class="py-4 px-4 text-center">Điểm cao nhất</th>
+                            <th class="py-4 px-3 text-center">Điểm TB</th>
+                            <th class="py-4 px-4 text-center">Thời gian nhanh nhất</th>
+                            <th class="py-4 px-6 text-right">Danh hiệu</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        ${ranked.map((st, idx) => {
+                            const r = idx + 1;
+                            const isMe = curUser && Number(curUser.id) === Number(st.user.id);
+                            const badge = getBadgeInfo(r, st.bestScore);
+                            const initial = (st.user.fullname || 'U').charAt(0).toUpperCase();
+
+                            let rankIcon = `<span class="font-black text-slate-500 text-sm">#${r}</span>`;
+                            if (r === 1) rankIcon = `<span class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-black text-xs flex items-center justify-center mx-auto shadow-sm ring-2 ring-amber-300"><i class="fa-solid fa-trophy"></i></span>`;
+                            else if (r === 2) rankIcon = `<span class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-black text-xs flex items-center justify-center mx-auto shadow-sm ring-2 ring-slate-300"><i class="fa-solid fa-medal"></i></span>`;
+                            else if (r === 3) rankIcon = `<span class="w-8 h-8 rounded-full bg-orange-100 text-orange-700 font-black text-xs flex items-center justify-center mx-auto shadow-sm ring-2 ring-orange-300"><i class="fa-solid fa-award"></i></span>`;
+
+                            return `
+                            <tr class="hover:bg-slate-50/80 transition ${isMe ? 'bg-indigo-50/40 font-bold' : ''}">
+                                <td class="py-4 px-6 text-center">${rankIcon}</td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-white shadow-sm shrink-0 ${r === 1 ? 'bg-amber-500' : (r === 2 ? 'bg-slate-600' : (r === 3 ? 'bg-orange-600' : 'bg-indigo-600'))}">
+                                            ${esc(initial)}
+                                        </div>
+                                        <div>
+                                            <div class="font-extrabold text-slate-900 flex items-center gap-2">
+                                                ${esc(st.user.fullname)}
+                                                ${isMe ? '<span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black">BẠN</span>' : ''}
+                                            </div>
+                                            <div class="text-xs text-slate-400 mt-0.5">${esc(st.user.class_name || 'Học sinh')} • @${esc(st.user.username)}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-3 text-center font-extrabold text-slate-700">
+                                    <span class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700">${st.attemptsCount}</span>
+                                </td>
+                                <td class="py-4 px-4 text-center">
+                                    <span class="px-3 py-1 rounded-xl text-sm font-black ${st.bestScore >= 9 ? 'bg-rose-100 text-rose-800' : (st.bestScore >= 8 ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800')}">
+                                        ${st.bestScore.toFixed(2)}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-3 text-center font-bold text-slate-600">${st.avgScore.toFixed(2)}</td>
+                                <td class="py-4 px-4 text-center text-xs font-semibold text-slate-500">${formatTimeShort(st.bestTime)}</td>
+                                <td class="py-4 px-6 text-right">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-extrabold border ${badge.bg}">
+                                        ${badge.title}
+                                    </span>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>`;
+}
+
+// ==========================================================
 // KHỞI CHẠY THEO TRANG
 // ==========================================================
 document.addEventListener('DOMContentLoaded', async () => {
@@ -2035,4 +2377,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     else if (page === 'result') await initResultPage();
     else if (page === 'history') await initHistoryPage();
     else if (page === 'admin') await initAdminPage();
+    else if (page === 'leaderboard') await initLeaderboardPage();
 });
