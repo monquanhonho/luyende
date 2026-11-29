@@ -707,24 +707,22 @@ async function initIndexPage() {
 
                     if (isHighDiff) {
                         return `
-                        <div class="card-hover animate-shine relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
-                            <!-- Floating high differentiation badge -->
-                            <div class="absolute -top-3.5 right-3 sm:right-6 px-3 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white font-black text-[10px] sm:text-[11px] shadow-md flex items-center gap-1.5 uppercase tracking-wide">
-                                <i class="fa-solid fa-fire text-amber-200"></i> Mức Phân Hóa Mạnh (9+)
-                            </div>
-
+                        <div class="card-hover animate-shine relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
                             <div>
-                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                    <div class="flex items-center gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <span class="px-3 py-1 rounded-xl text-xs font-black bg-rose-600 text-white shadow-sm">${esc(sub.name)}</span>
-                                        <span class="px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-sm flex items-center gap-1.5">
-                                            <i class="fa-solid fa-bolt text-yellow-200"></i> Phân Hóa Mạnh
+                                        <span class="px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white shadow-sm flex items-center gap-1.5">
+                                            <i class="fa-solid fa-fire text-amber-200"></i> Phân Hóa Mạnh (9+)
                                         </span>
                                     </div>
                                     ${myBest !== undefined ? `
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-rose-100 text-rose-800 border border-rose-300 shadow-sm">
                                             <i class="fa-solid fa-trophy text-amber-500"></i> Cao nhất: ${myBest.toFixed(1)}/10
-                                        </span>` : ''}
+                                        </span>` : `
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black bg-amber-100/90 text-amber-900 border border-amber-300/80 shadow-sm">
+                                            <i class="fa-solid fa-star text-amber-500"></i> Mức Điểm 9 - 10
+                                        </span>`}
                                 </div>
                                 <h3 class="text-lg font-black text-slate-900 leading-snug flex items-center gap-2">
                                     <i class="fa-solid fa-fire text-rose-500 shrink-0"></i> ${esc(exam.title)}
