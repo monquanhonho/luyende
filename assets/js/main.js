@@ -414,46 +414,112 @@ async function initIndexPage() {
     if (user) {
         const avg = myTotal > 0 ? (mySum / myTotal).toFixed(1) : '0.0';
         heroRight.innerHTML = `
-        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6">
-            <div class="flex items-center justify-between mb-4">
-                <div>
-                    <span class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Tiến độ học tập của bạn</span>
-                    <h3 class="text-lg font-extrabold text-white">${esc(user.fullname)}</h3>
+        <div class="relative flex items-center justify-center">
+            <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500/25 via-blue-500/20 to-purple-500/20 rounded-3xl blur-2xl pointer-events-none"></div>
+
+            <div class="relative w-full bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-black flex items-center justify-center text-sm shadow-md">
+                            ${esc((user.fullname || 'U').charAt(0).toUpperCase())}
+                        </div>
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider text-indigo-300 font-bold block">Hồ sơ học sinh</span>
+                            <h3 class="text-base font-extrabold text-white leading-tight">${esc(user.fullname)}</h3>
+                        </div>
+                    </div>
+                    <a href="history.html" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition text-indigo-200 flex items-center gap-1 shadow-sm">Lịch sử &rarr;</a>
                 </div>
-                <a href="history.html" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">Xem lịch sử &rarr;</a>
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-slate-900/60 rounded-2xl p-3 border border-white/10">
+                        <div class="text-2xl font-black text-blue-300">${myTotal}</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Đề đã luyện</div>
+                    </div>
+                    <div class="bg-slate-900/60 rounded-2xl p-3 border border-white/10">
+                        <div class="text-2xl font-black text-emerald-300">${avg}</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Điểm TB</div>
+                    </div>
+                    <div class="bg-slate-900/60 rounded-2xl p-3 border border-white/10">
+                        <div class="text-2xl font-black text-amber-300">${myMax.toFixed(1)}</div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">Điểm cao nhất</div>
+                    </div>
+                </div>
             </div>
-            <div class="grid grid-cols-3 gap-3 text-center">
-                <div class="bg-slate-900/50 rounded-2xl p-3.5 border border-white/10">
-                    <div class="text-2xl font-extrabold text-blue-300">${myTotal}</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Đề đã luyện</div>
-                </div>
-                <div class="bg-slate-900/50 rounded-2xl p-3.5 border border-white/10">
-                    <div class="text-2xl font-extrabold text-emerald-300">${avg}</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Điểm TB</div>
-                </div>
-                <div class="bg-slate-900/50 rounded-2xl p-3.5 border border-white/10">
-                    <div class="text-2xl font-extrabold text-amber-300">${myMax.toFixed(1)}</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Điểm cao nhất</div>
-                </div>
+
+            <div class="absolute -top-2.5 -right-2 px-3 py-1 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-xs shadow-lg shadow-emerald-500/30 flex items-center gap-1.5 animate-float-slow">
+                <i class="fa-solid fa-trophy text-yellow-200"></i> Đang Luyện Đề Tích Cực
             </div>
         </div>`;
     } else {
-        heroRight.innerHTML = `<div class="grid grid-cols-2 gap-3">` + subList.map(sub => `
-            <a href="index.html?subject=${encodeURIComponent(sub.code)}" class="p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${esc(sub.gradient)} flex items-center justify-center text-white text-lg shadow">
-                    <i class="fa-solid ${esc(sub.icon)}"></i>
+        heroRight.innerHTML = `
+        <div class="relative flex items-center justify-center">
+            <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500/25 via-blue-500/20 to-purple-500/20 rounded-3xl blur-2xl pointer-events-none"></div>
+
+            <div class="relative w-full bg-gradient-to-br from-slate-900/90 via-indigo-950/85 to-slate-950/95 backdrop-blur-xl border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <!-- Header mock -->
+                <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500 inline-block shadow-sm"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500 inline-block shadow-sm"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block shadow-sm"></span>
+                        <span class="text-[11px] font-bold text-slate-300 ml-1">Đề Thi THPT Quốc Gia 2026</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Realtime
+                    </span>
                 </div>
-                <div>
-                    <div class="font-bold text-sm text-white">${esc(sub.name)}</div>
-                    <div class="text-xs text-slate-300">${examCountBySub[sub.id] || 0} đề luyện tập</div>
+
+                <!-- Sample simulated question box -->
+                <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10 mb-3.5">
+                    <div class="flex items-center justify-between text-xs text-indigo-300 font-semibold mb-1.5">
+                        <span><i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Câu 07 • Mức Phân Hóa (9+)</span>
+                        <span class="text-emerald-400 font-bold text-[11px]"><i class="fa-solid fa-circle-check mr-1"></i> Chính xác 100%</span>
+                    </div>
+                    <div class="text-xs text-slate-200 font-medium line-clamp-1">Cho hàm số f(x) liên tục trên ℝ thỏa mãn đạo hàm f'(x)...</div>
+                    <div class="grid grid-cols-2 gap-2 mt-2.5">
+                        <div class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-[11px] text-emerald-200 font-bold flex items-center justify-between">
+                            <span>A. y = 2x - 3</span> <i class="fa-solid fa-check text-emerald-400 text-xs"></i>
+                        </div>
+                        <div class="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-400">
+                            <span>B. y = x - 1</span>
+                        </div>
+                    </div>
                 </div>
-            </a>`).join('') + `</div>`;
+
+                <!-- Quick Stats Badges -->
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-indigo-600/20 border border-indigo-400/30 rounded-2xl p-2.5">
+                        <div class="text-lg font-black text-amber-300">${examList.length} Đề</div>
+                        <div class="text-[10px] font-medium text-slate-300">Toán • Anh • Lý • Hóa</div>
+                    </div>
+                    <div class="bg-indigo-600/20 border border-indigo-400/30 rounded-2xl p-2.5">
+                        <div class="text-lg font-black text-emerald-300">90'</div>
+                        <div class="text-[10px] font-medium text-slate-300">Bấm Giờ Tự Động</div>
+                    </div>
+                    <div class="bg-indigo-600/20 border border-indigo-400/30 rounded-2xl p-2.5">
+                        <div class="text-lg font-black text-cyan-300">100%</div>
+                        <div class="text-[10px] font-medium text-slate-300">Giải Chi Tiết</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Badges with gentle keyframe bobbing -->
+            <div class="absolute -top-2.5 -right-2 px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-xs shadow-xl shadow-amber-500/30 flex items-center gap-1.5 animate-float-slow">
+                <i class="fa-solid fa-fire text-yellow-200"></i> Phân Hóa Mạnh 9+
+            </div>
+            <div class="absolute -bottom-2.5 -left-2 px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs shadow-xl shadow-indigo-500/30 flex items-center gap-1.5 animate-float-reverse">
+                <i class="fa-solid fa-bolt text-cyan-300"></i> Chấm Điểm Tức Thì
+            </div>
+        </div>`;
     }
 
     // Cards chọn môn
     const subCards = document.getElementById('subjectCardsGrid');
     subCards.innerHTML = `
-        <a href="index.html" class="card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${selectedSubject === '' ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25' : 'bg-white text-slate-700 border-slate-200/80 shadow-sm'}">
+        <a href="index.html" class="group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${selectedSubject === '' ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25' : 'bg-white text-slate-700 border-slate-200/80 shadow-sm'}">
+            <div class="absolute -right-2 -bottom-2 text-4xl text-slate-300/15 group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 pointer-events-none">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
             <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg ${selectedSubject === '' ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}">
                 <i class="fa-solid fa-layer-group"></i>
             </div>
@@ -465,7 +531,10 @@ async function initIndexPage() {
             const active = selectedSubject === sub.code;
             const st = getSubjectBadgeStyle(sub.code);
             return `
-            <a href="index.html?subject=${encodeURIComponent(sub.code)}" class="card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${active ? 'bg-gradient-to-r ' + st.gradient + ' text-white border-transparent shadow-lg' : 'bg-white text-slate-800 border-slate-200/80 shadow-sm'}">
+            <a href="index.html?subject=${encodeURIComponent(sub.code)}" class="group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${active ? 'bg-gradient-to-r ' + st.gradient + ' text-white border-transparent shadow-lg' : 'bg-white text-slate-800 border-slate-200/80 shadow-sm'}">
+                <div class="absolute -right-2 -bottom-2 text-4xl ${active ? 'text-white/10' : 'text-slate-200/50'} group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 pointer-events-none">
+                    <i class="fa-solid ${esc(sub.icon)}"></i>
+                </div>
                 <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 ${active ? 'bg-white/20 text-white' : st.soft_icon}">
                     <i class="fa-solid ${esc(sub.icon)}"></i>
                 </div>
@@ -548,7 +617,7 @@ async function initIndexPage() {
 
                     if (isHighDiff) {
                         return `
-                        <div class="card-hover relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
+                        <div class="card-hover animate-shine relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
                             <!-- Floating high differentiation badge -->
                             <div class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white font-black text-[11px] shadow-md flex items-center gap-1.5 uppercase tracking-wide">
                                 <i class="fa-solid fa-fire text-amber-200"></i> Mức Phân Hóa Mạnh (9+)
