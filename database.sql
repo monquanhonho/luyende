@@ -96,9 +96,7 @@ CREATE TABLE exam_sessions (
 );
 
 INSERT INTO users (id, username, password_hash, fullname, email, class_name, role) VALUES
-(1, 'admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 'Thầy Giáo Quản Trị (Admin)', 'admin@edusmart.vn', 'Ban Chuyên Môn', 'admin'),
-(2, 'hocsinh', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 'Nguyễn Minh Khôi', 'minhkhoi@edusmart.vn', 'Học sinh', 'student'),
-(3, 'linhchi', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 'Trần Ngọc Linh Chi', 'linhchi@edusmart.vn', 'Học sinh', 'student');
+(1, 'admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 'Thầy Giáo Quản Trị (Admin)', 'admin@edusmart.vn', 'Ban Chuyên Môn', 'admin');
 
 INSERT INTO subjects (id, code, name, description, icon, color_theme, gradient) VALUES
 (1, 'TOAN', 'Toán Học', '22 câu (12 TN • 4 Đ/S • 6 TLN) • 90 phút — Chuẩn đề THPT 2026', 'fa-square-root-variable', 'blue', 'from-blue-600 to-indigo-600'),
