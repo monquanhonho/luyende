@@ -482,7 +482,14 @@ async function initIndexPage() {
         const s = subById[e.subject_id];
         if (!s) return false;
         if (selectedSubject && s.code !== selectedSubject) return false;
-        if (selectedLevel && e.level !== selectedLevel) return false;
+        if (selectedLevel) {
+            if (selectedLevel === 'Phân hóa mạnh') {
+                const isHigh = e.level === 'Phân hóa mạnh' || (e.title && e.title.includes('Phân Hóa'));
+                if (!isHigh) return false;
+            } else if (e.level !== selectedLevel) {
+                return false;
+            }
+        }
         if (searchQuery) {
             const qLow = searchQuery.toLowerCase();
             const hay = `${e.title} ${e.description} ${s.name}`.toLowerCase();
@@ -537,6 +544,57 @@ async function initIndexPage() {
                     const qs = qStats[exam.id] || { total: 0, mcq: 0, tf: 0, sa: 0, minPt: 0.25 };
                     const myBest = myBestByExam[exam.id];
                     const hasMixed = qs.tf > 0 || qs.sa > 0;
+                    const isHighDiff = exam.id === 21 || exam.level === 'Phân hóa mạnh' || (exam.title && exam.title.includes('Phân Hóa'));
+
+                    if (isHighDiff) {
+                        return `
+                        <div class="card-hover relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
+                            <!-- Floating high differentiation badge -->
+                            <div class="absolute -top-3.5 right-6 px-3.5 py-1 rounded-full bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 text-white font-black text-[11px] shadow-md flex items-center gap-1.5 uppercase tracking-wide">
+                                <i class="fa-solid fa-fire text-amber-200"></i> Mức Phân Hóa Mạnh (9+)
+                            </div>
+
+                            <div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-3 py-1 rounded-xl text-xs font-black bg-rose-600 text-white shadow-sm">${esc(sub.name)}</span>
+                                        <span class="px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-sm flex items-center gap-1.5">
+                                            <i class="fa-solid fa-bolt text-yellow-200"></i> Phân Hóa Mạnh
+                                        </span>
+                                    </div>
+                                    ${myBest !== undefined ? `
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">
+                                            <i class="fa-solid fa-trophy text-amber-500"></i> Cao nhất: ${myBest.toFixed(1)}/10
+                                        </span>` : ''}
+                                </div>
+                                <h3 class="text-lg font-black text-slate-900 leading-snug flex items-center gap-2">
+                                    <i class="fa-solid fa-fire text-rose-500 shrink-0"></i> ${esc(exam.title)}
+                                </h3>
+                                <p class="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">${esc(exam.description)}</p>
+                                <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                    <span class="px-2.5 py-1 rounded-lg bg-rose-100/90 text-rose-800 border border-rose-200 font-extrabold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-layer-group text-rose-600"></i> ${qs.mcq} TN • ${qs.tf} Đ/S • ${qs.sa} TLN
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 font-extrabold flex items-center gap-1">
+                                        <i class="fa-solid fa-bullseye text-amber-600"></i> Chinh phục 9 - 10 Điểm
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-rose-100 flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-4 text-xs font-semibold text-slate-600">
+                                    <span class="flex items-center gap-1.5 font-bold text-slate-800"><i class="fa-regular fa-clock text-rose-500"></i> ${exam.duration_minutes} phút</span>
+                                    <span class="flex items-center gap-1.5 font-bold text-slate-800"><i class="fa-regular fa-circle-question text-rose-500"></i> ${qs.total} câu</span>
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-star text-amber-500"></i> Thang 10.00</span>
+                                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-rose-500"></i> ${attCountByExam[exam.id] || 0} lượt thử sức</span>
+                                </div>
+                                <a href="take_exam.html?id=${exam.id}" class="px-4 py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md hover:shadow-lg transition flex items-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 shadow-rose-500/25">
+                                    <i class="fa-solid fa-fire-flame-curved"></i> ${myBest !== undefined ? 'Luyện lại (Mức 9+)' : 'Thử sức mức 9+'}
+                                </a>
+                            </div>
+                        </div>`;
+                    }
+
                     return `
                     <div class="card-hover bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm">
                         <div>
@@ -1127,7 +1185,9 @@ async function initTakeExamPage() {
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${st.badge}">${esc(exam.subjects.name)}</span>
-                <span class="text-xs font-semibold text-slate-400">${esc(exam.level)}</span>
+                ${exam.level === 'Phân hóa mạnh' || exam.id === 21
+                    ? `<span class="px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow-sm flex items-center gap-1"><i class="fa-solid fa-fire text-amber-200"></i> Phân Hóa Mạnh (9+)</span>`
+                    : `<span class="text-xs font-semibold text-slate-400">${esc(exam.level)}</span>`}
             </div>
             <h1 class="text-xl font-extrabold text-slate-900">${esc(exam.title)}</h1>
         </div>
@@ -1377,7 +1437,9 @@ async function initResultPage() {
         <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 text-white">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div>
-                    <span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white/15 text-indigo-200">${esc(attempt.exams.subjects.name)} • ${esc(attempt.exams.level)}</span>
+                    ${attempt.exams.level === 'Phân hóa mạnh' || attempt.exams.id === 21
+                        ? `<span class="px-3 py-1 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-sm inline-flex items-center gap-1"><i class="fa-solid fa-fire text-amber-200"></i> ${esc(attempt.exams.subjects.name)} • Phân Hóa Mạnh (9+)</span>`
+                        : `<span class="px-3 py-1 rounded-xl text-xs font-extrabold bg-white/15 text-indigo-200">${esc(attempt.exams.subjects.name)} • ${esc(attempt.exams.level)}</span>`}
                     <h1 class="text-2xl font-extrabold mt-2">${esc(attempt.exams.title)}</h1>
                     <p class="text-xs text-slate-300 mt-1">Thí sinh: <strong>${esc(attempt.users?.fullname || user.fullname)}</strong> • Nộp lúc: ${formatDateTimeVN(attempt.completed_at)}</p>
                     <div class="mt-4 flex flex-wrap items-center gap-2">
@@ -1507,7 +1569,14 @@ async function initHistoryPage() {
                             return `
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="py-4 px-6"><span class="px-3 py-1 rounded-xl text-xs font-extrabold ${st.badge}">${esc(row.exams?.subjects?.name || '')}</span></td>
-                                <td class="py-4 px-4"><div class="font-bold text-slate-800">${esc(row.exams?.title || '')}</div><div class="text-xs text-slate-400">${esc(row.exams?.level || '')}</div></td>
+                                <td class="py-4 px-4">
+                                    <div class="font-bold text-slate-800">${esc(row.exams?.title || '')}</div>
+                                    <div class="text-xs text-slate-400">
+                                        ${row.exams?.level === 'Phân hóa mạnh'
+                                            ? `<span class="inline-flex items-center gap-1 font-bold text-rose-600"><i class="fa-solid fa-fire text-amber-500"></i> Phân Hóa Mạnh (9+)</span>`
+                                            : esc(row.exams?.level || '')}
+                                    </div>
+                                </td>
                                 <td class="py-4 px-4 text-center font-bold text-slate-700">${row.correct_count} / ${row.total_questions}</td>
                                 <td class="py-4 px-4 text-center"><span class="px-3 py-1 rounded-xl text-sm font-black ${sc >= 8 ? 'bg-emerald-100 text-emerald-800' : (sc >= 5 ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800')}">${sc.toFixed(2)}</span></td>
                                 <td class="py-4 px-4 text-center text-slate-600 font-medium">${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</td>
@@ -1619,6 +1688,7 @@ async function initAdminPage() {
                             <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mức độ</label>
                             <select id="newExamLevel" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-indigo-500">
                                 <option value="Chuẩn THPT QG">Chuẩn THPT QG</option>
+                                <option value="Phân hóa mạnh">Phân hóa mạnh (9+)</option>
                                 <option value="Cơ bản">Cơ bản</option>
                                 <option value="Thông hiểu">Thông hiểu</option>
                                 <option value="Vận dụng cao">Vận dụng cao</option>
@@ -1644,7 +1714,7 @@ async function initAdminPage() {
                                 return `
                                 <tr class="hover:bg-slate-50/80 transition">
                                     <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${st.badge}">${esc(ex.subjects?.name || '')}</span></td>
-                                    <td class="py-3.5 px-4"><div class="font-bold text-slate-800">${esc(ex.title)}</div><div class="text-xs text-slate-400">${esc(ex.level)}</div></td>
+                                    <td class="py-3.5 px-4"><div class="font-bold text-slate-800">${esc(ex.title)}</div><div class="text-xs text-slate-400">${ex.level === 'Phân hóa mạnh' ? `<span class="font-bold text-rose-600"><i class="fa-solid fa-fire text-amber-500 mr-1"></i>Phân hóa mạnh (9+)</span>` : esc(ex.level)}</div></td>
                                     <td class="py-3.5 px-3 text-center font-bold text-indigo-600">${qCountByExam[ex.id] || 0}</td>
                                     <td class="py-3.5 px-3 text-center font-semibold text-slate-600">${ex.duration_minutes}'</td>
                                     <td class="py-3.5 px-5 text-right whitespace-nowrap">
