@@ -183,3 +183,83 @@ body.is-mobile .card-hover:active {
         font-size: 16px !important;
     }
 }
+
+/* 8. Page Load & Transition Animations (Hiệu ứng tải trang & chuyển tác vụ) */
+@keyframes pageFadeIn {
+    0% {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+main.flex-1 {
+    animation: pageFadeIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-page-enter {
+    animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tabSwitchFade {
+    0% {
+        opacity: 0;
+        transform: scale(0.985) translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.animate-tab-switch {
+    animation: tabSwitchFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cardEntrance {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-card-enter {
+    animation: cardEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 9. Top Page Loading Progress Bar (Thanh chỉ báo tải trang phong cách YouTube/GitHub) */
+#pageTopProgressBar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #6366f1, #3b82f6, #ec4899, #f59e0b);
+    z-index: 9999;
+    pointer-events: none;
+    transition: width 0.35s ease, opacity 0.35s ease;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+}
+
+/* 10. Skeleton Shimmer Effect */
+@keyframes shimmerWave {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: shimmerWave 1.6s infinite;
+}

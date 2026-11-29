@@ -203,6 +203,28 @@ window.addEventListener('resize', () => {
     updateDeviceClasses();
 });
 
+// Chỉ báo tiến trình tải trang (Top progress bar animation)
+function triggerTopProgressBar() {
+    let bar = document.getElementById('pageTopProgressBar');
+    if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'pageTopProgressBar';
+        document.body.prepend(bar);
+    }
+    bar.style.opacity = '1';
+    bar.style.width = '35%';
+    setTimeout(() => {
+        bar.style.width = '75%';
+        setTimeout(() => {
+            bar.style.width = '100%';
+            setTimeout(() => {
+                bar.style.opacity = '0';
+                setTimeout(() => { bar.style.width = '0%'; }, 350);
+            }, 180);
+        }, 120);
+    }, 40);
+}
+
 function renderMobileBottomNav() {
     const page = document.body.getAttribute('data-page') || 'index';
     if (page === 'take_exam') {
@@ -689,6 +711,7 @@ async function initIndexPage() {
 
     // Cards chọn môn
     const subCards = document.getElementById('subjectCardsGrid');
+    subCards.classList.add('animate-tab-switch');
     subCards.innerHTML = `
         <a href="index.html" class="col-span-2 sm:col-span-1 group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${selectedSubject === '' ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25' : 'bg-white text-slate-700 border-slate-200/80 shadow-sm'}">
             <div class="absolute -right-2 -bottom-2 text-4xl text-slate-300/15 group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 pointer-events-none">
@@ -742,6 +765,7 @@ async function initIndexPage() {
     });
 
     const container = document.getElementById('examsContainer');
+    container.classList.add('animate-tab-switch');
     if (filteredExams.length === 0) {
         container.innerHTML = `
         <div class="bg-white rounded-3xl border border-slate-200/80 p-12 text-center">
@@ -765,7 +789,7 @@ async function initIndexPage() {
         const st = getSubjectBadgeStyle(sub.code);
         const list = grouped[sub.code];
         return `
-        <div>
+        <div class="animate-card-enter">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
                 <div class="flex items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${esc(sub.gradient)} text-white flex items-center justify-center text-lg shadow-sm">
@@ -791,7 +815,7 @@ async function initIndexPage() {
 
                     if (isHighDiff) {
                         return `
-                        <div class="card-hover animate-shine relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
+                        <div class="card-hover animate-shine animate-card-enter relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -843,7 +867,7 @@ async function initIndexPage() {
                     }
 
                     return `
-                    <div class="card-hover bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm">
+                    <div class="card-hover animate-card-enter bg-white rounded-3xl border border-slate-200/80 p-6 flex flex-col justify-between shadow-sm">
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <div class="flex items-center gap-2">
@@ -1578,7 +1602,13 @@ function filterReview(type) {
     });
     document.querySelectorAll('.review-item').forEach(el => {
         const status = el.getAttribute('data-status');
-        el.style.display = (type === 'all' || status === type) ? 'block' : 'none';
+        const show = (type === 'all' || status === type);
+        el.style.display = show ? 'block' : 'none';
+        if (show) {
+            el.classList.remove('animate-tab-switch');
+            void el.offsetWidth;
+            el.classList.add('animate-tab-switch');
+        }
     });
 }
 
@@ -2466,7 +2496,7 @@ async function initAdminPage() {
             ${liveCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white text-rose-600 font-black animate-pulse">${liveCount}</span>` : ''}
         </a>
     </div>
-    ${tabBodyHtml}`;
+    <div class="animate-tab-switch">${tabBodyHtml}</div>`;
 
     if (tab === 'exams') {
         document.getElementById('adminAddExamForm').addEventListener('submit', async e => {
@@ -2527,11 +2557,29 @@ async function initAdminPage() {
 // KHỞI CHẠY THEO TRANG
 // ==========================================================
 document.addEventListener('DOMContentLoaded', async () => {
+    triggerTopProgressBar();
     updateDeviceClasses();
     renderHeader();
     renderMobileBottomNav();
     renderFlash();
     renderFooter();
+
+    // Hiệu ứng thanh tiến trình mượt mà khi nhấp vào các liên kết chuyển trang
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (link && link.href && !link.target && !link.href.startsWith('javascript:') && !link.href.includes('#')) {
+            try {
+                const url = new URL(link.href, window.location.href);
+                if (url.origin === window.location.origin) {
+                    let bar = document.getElementById('pageTopProgressBar');
+                    if (bar) {
+                        bar.style.opacity = '1';
+                        bar.style.width = '65%';
+                    }
+                }
+            } catch (err) {}
+        }
+    });
 
     const user = getCurrentUser();
     const client = getSb();
