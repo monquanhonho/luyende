@@ -321,6 +321,236 @@ function renderFooter() {
 }
 
 // ==========================================================
+// BẢNG VÀNG ĐUA TOP TRÊN TRANG CHỦ (index.html)
+// ==========================================================
+let homeAllAttemptsCache = [];
+let homeSubListCache = [];
+
+function switchHomeLeaderboard(code) {
+    const el = document.getElementById('homeLeaderboardSection');
+    if (!el) return;
+    renderHomeLeaderboard(el, homeAllAttemptsCache, homeSubListCache, code);
+}
+
+function renderHomeLeaderboard(container, allAttempts, subList, activeCode = '') {
+    if (!container) return;
+    const curUser = getCurrentUser();
+
+    const filteredAttempts = activeCode 
+        ? (allAttempts || []).filter(a => a.exams?.subjects?.code === activeCode)
+        : (allAttempts || []);
+
+    const studentMap = {};
+    filteredAttempts.forEach(att => {
+        const u = att.users;
+        if (!u || u.role === 'admin') return;
+        const uid = u.id;
+        if (!studentMap[uid]) {
+            studentMap[uid] = {
+                user: u,
+                attemptsCount: 0,
+                bestScore: 0,
+                totalScore: 0,
+                bestTime: 999999,
+                bestExamTitle: '',
+                lastAttemptAt: att.completed_at
+            };
+        }
+        const s = parseFloat(att.score || 0);
+        studentMap[uid].attemptsCount++;
+        studentMap[uid].totalScore += s;
+        if (s > studentMap[uid].bestScore) {
+            studentMap[uid].bestScore = s;
+            studentMap[uid].bestTime = att.time_spent_seconds || 0;
+            studentMap[uid].bestExamTitle = att.exams?.title || '';
+        } else if (s === studentMap[uid].bestScore) {
+            if ((att.time_spent_seconds || 0) < studentMap[uid].bestTime) {
+                studentMap[uid].bestTime = att.time_spent_seconds || 0;
+                studentMap[uid].bestExamTitle = att.exams?.title || '';
+            }
+        }
+    });
+
+    const ranked = Object.values(studentMap).map(st => {
+        st.avgScore = st.attemptsCount > 0 ? (st.totalScore / st.attemptsCount) : 0;
+        return st;
+    }).sort((a, b) => {
+        if (b.bestScore !== a.bestScore) return b.bestScore - a.bestScore;
+        if (b.avgScore !== a.avgScore) return b.avgScore - a.avgScore;
+        if (b.attemptsCount !== a.attemptsCount) return b.attemptsCount - a.attemptsCount;
+        return a.bestTime - b.bestTime;
+    });
+
+    const formatTimeShort = (sec) => {
+        if (!sec || sec > 90000) return '—';
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}'${String(s).padStart(2, '0')}s`;
+    };
+
+    const getBadgeInfo = (rank, best) => {
+        if (rank === 1) return { title: '👑 Thủ Khoa Vàng', bg: 'bg-amber-100 text-amber-900 border-amber-300' };
+        if (rank === 2) return { title: '🥈 Á Khoa 1', bg: 'bg-slate-100 text-slate-800 border-slate-300' };
+        if (rank === 3) return { title: '🥉 Á Khoa 2', bg: 'bg-orange-100 text-orange-900 border-orange-300' };
+        if (best >= 9.0) return { title: '🔥 Chiến Thần 9+', bg: 'bg-rose-100 text-rose-800 border-rose-200' };
+        if (best >= 8.0) return { title: '⭐ Cao Thủ Luyện Đề', bg: 'bg-indigo-100 text-indigo-800 border-indigo-200' };
+        return { title: '🚀 Thí Sinh Triển Vọng', bg: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+    };
+
+    const top1 = ranked[0];
+    const top2 = ranked[1];
+    const top3 = ranked[2];
+
+    const filterTabsHtml = `
+    <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl">
+        <button type="button" onclick="switchHomeLeaderboard('')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${!activeCode ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+            <i class="fa-solid fa-trophy text-amber-500"></i> Toàn Diện
+        </button>
+        ${subList.map(s => `
+        <button type="button" onclick="switchHomeLeaderboard('${s.code}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${activeCode === s.code ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+            <i class="fa-solid ${esc(s.icon)}"></i> ${esc(s.name)}
+        </button>`).join('')}
+    </div>`;
+
+    let bodyHtml = '';
+    if (ranked.length === 0) {
+        bodyHtml = `
+        <div class="bg-gradient-to-br from-amber-50/60 via-white to-orange-50/50 rounded-3xl border border-amber-200/80 p-8 text-center shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-2xl mb-3 shadow-sm ring-4 ring-amber-50">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">Chưa có bài thi nào ghi danh trên bảng vàng ${activeCode ? 'môn này' : ''}!</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Hãy là học sinh đầu tiên nộp bài để bước lên bục vinh quang Thủ Khoa dẫn đầu toàn trường.</p>
+            <a href="#examsContainer" class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs shadow-md transition">
+                <i class="fa-solid fa-fire"></i> Chọn đề thi bên dưới để làm bài ngay
+            </a>
+        </div>`;
+    } else {
+        const renderHomePodiumItem = (st, rank, placeClass, crownHtml, medalIcon, heightClass) => {
+            if (!st) return `<div class="hidden sm:block flex-1"></div>`;
+            const initial = (st.user.fullname || 'U').charAt(0).toUpperCase();
+            return `
+            <div class="flex-1 flex flex-col items-center ${placeClass}">
+                <div class="relative mb-2.5 flex flex-col items-center">
+                    ${crownHtml}
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-lg sm:text-xl font-black text-white shadow-md ${rank === 1 ? 'bg-gradient-to-tr from-amber-500 via-yellow-400 to-amber-600 ring-4 ring-amber-300/60' : (rank === 2 ? 'bg-gradient-to-tr from-slate-400 to-slate-600 ring-2 ring-slate-200' : 'bg-gradient-to-tr from-amber-700 to-orange-600 ring-2 ring-orange-200')}">
+                        ${esc(initial)}
+                    </div>
+                    <div class="absolute -bottom-2 px-2 py-0.5 rounded-full text-[10px] font-black text-white shadow flex items-center gap-1 ${rank === 1 ? 'bg-amber-500' : (rank === 2 ? 'bg-slate-600' : 'bg-orange-700')}">
+                        ${medalIcon} #${rank}
+                    </div>
+                </div>
+                <div class="w-full ${heightClass} p-3.5 sm:p-4 rounded-2xl text-center flex flex-col justify-between shadow-sm">
+                    <div>
+                        <h4 class="font-extrabold text-slate-900 text-xs sm:text-sm truncate" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h4>
+                        <div class="text-[10px] text-slate-400 font-medium truncate">${esc(st.user.class_name || 'Học sinh')}</div>
+                    </div>
+                    <div class="my-2">
+                        <div class="text-xl sm:text-2xl font-black ${rank === 1 ? 'text-amber-600' : (rank === 2 ? 'text-slate-700' : 'text-orange-700')}">
+                            ${st.bestScore.toFixed(2)}<span class="text-[10px] font-bold text-slate-400">/10</span>
+                        </div>
+                        <div class="text-[10px] font-semibold text-slate-500">Điểm cao nhất</div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200/60 flex items-center justify-around text-[10px] text-slate-500 font-semibold">
+                        <span><i class="fa-solid fa-list-check text-indigo-500"></i> ${st.attemptsCount} đề</span>
+                        <span><i class="fa-regular fa-clock text-indigo-500"></i> ${formatTimeShort(st.bestTime)}</span>
+                    </div>
+                </div>
+            </div>`;
+        };
+
+        const restList = ranked.slice(3, 8); // Top 4 đến Top 8
+
+        bodyHtml = `
+        <div class="space-y-6">
+            <!-- Bục Top 3 -->
+            <div class="bg-gradient-to-b from-indigo-950 via-slate-900 to-slate-950 p-5 sm:p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                <div class="text-center mb-6 relative z-10">
+                    <span class="text-[11px] uppercase tracking-widest text-amber-400 font-black flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-star text-xs"></i> Bục Vinh Quang Thủ Khoa <i class="fa-solid fa-star text-xs"></i>
+                    </span>
+                    <h3 class="text-lg sm:text-xl font-black mt-0.5">Top 3 Thí Sinh Dẫn Đầu</h3>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-end justify-center gap-3 sm:gap-5 relative z-10 max-w-2xl mx-auto">
+                    ${renderHomePodiumItem(top2, 2, 'order-2 sm:order-1', '<div class="text-slate-300 text-lg mb-0.5"><i class="fa-solid fa-award"></i></div>', '<i class="fa-solid fa-medal"></i>', 'bg-white border-2 border-slate-200 h-56')}
+                    ${renderHomePodiumItem(top1, 1, 'order-1 sm:order-2 z-20 sm:-translate-y-3', '<div class="text-amber-400 text-xl mb-0.5 animate-bounce"><i class="fa-solid fa-crown"></i></div>', '<i class="fa-solid fa-trophy"></i>', 'bg-gradient-to-b from-amber-50/95 via-white to-amber-50/90 border-2 border-amber-400 ring-4 ring-amber-300/40 h-64')}
+                    ${renderHomePodiumItem(top3, 3, 'order-3 sm:order-3', '<div class="text-orange-400 text-lg mb-0.5"><i class="fa-solid fa-award"></i></div>', '<i class="fa-solid fa-medal"></i>', 'bg-white border-2 border-orange-200 h-52')}
+                </div>
+            </div>
+
+            <!-- Bảng xếp hạng từ Top 4 trở đi (nếu có) -->
+            ${restList.length > 0 ? `
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                    <h4 class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-list-ol text-indigo-600"></i> Các Vị Trí Tiếp Theo
+                    </h4>
+                    <a href="leaderboard.html${activeCode ? '?subject=' + encodeURIComponent(activeCode) : ''}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                        Xem toàn bộ bảng vàng <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70">
+                                <th class="py-3 px-4 text-center w-12">Hạng</th>
+                                <th class="py-3 px-4">Thí Sinh</th>
+                                <th class="py-3 px-3 text-center">Đã luyện</th>
+                                <th class="py-3 px-3 text-center">Điểm cao nhất</th>
+                                <th class="py-3 px-3 text-center">Thời gian</th>
+                                <th class="py-3 px-4 text-right">Danh hiệu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            ${restList.map((st, idx) => {
+                                const r = idx + 4;
+                                const isMe = curUser && Number(curUser.id) === Number(st.user.id);
+                                const badge = getBadgeInfo(r, st.bestScore);
+                                return `
+                                <tr class="hover:bg-slate-50/80 transition ${isMe ? 'bg-indigo-50/50 font-bold' : ''}">
+                                    <td class="py-3 px-4 text-center font-black text-slate-500">#${r}</td>
+                                    <td class="py-3 px-4">
+                                        <div class="font-bold text-slate-900">${esc(st.user.fullname)} ${isMe ? '<span class="text-[9px] bg-indigo-600 text-white px-1.5 py-0.5 rounded ml-1">BẠN</span>' : ''}</div>
+                                        <div class="text-[10px] text-slate-400">${esc(st.user.class_name || 'Học sinh')}</div>
+                                    </td>
+                                    <td class="py-3 px-3 text-center font-bold text-slate-700">${st.attemptsCount} đề</td>
+                                    <td class="py-3 px-3 text-center font-black text-emerald-600 text-sm">${st.bestScore.toFixed(2)}</td>
+                                    <td class="py-3 px-3 text-center text-slate-500 font-semibold">${formatTimeShort(st.bestTime)}</td>
+                                    <td class="py-3 px-4 text-right">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-bold border ${badge.bg}">
+                                            ${badge.title}
+                                        </span>
+                                    </td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    container.innerHTML = `
+    <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase flex items-center gap-1">
+                        <i class="fa-solid fa-crown text-amber-500"></i> Bảng Vàng Đua Top
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase animate-pulse">Trực tiếp</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Vinh Danh Thủ Khoa &amp; Top Điểm Cao 2026</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Xếp hạng theo điểm số cao nhất và thời gian làm bài của học sinh</p>
+            </div>
+            ${filterTabsHtml}
+        </div>
+        ${bodyHtml}
+    </div>`;
+}
+
+// ==========================================================
 // TRANG CHỦ (index.html)
 // ==========================================================
 async function initIndexPage() {
@@ -371,7 +601,7 @@ async function initIndexPage() {
         client.from('subjects').select('*').order('id'),
         client.from('exams').select('*').eq('is_active', 1).order('subject_id').order('id'),
         client.from('questions').select('exam_id, question_type, points_value'),
-        client.from('exam_attempts').select('exam_id, user_id, score')
+        client.from('exam_attempts').select('*, users(id, username, fullname, class_name, role), exams(id, subject_id, subjects(id, code, name))').order('completed_at', { ascending: false })
     ]);
 
     const subList = subjects || [];
@@ -479,6 +709,14 @@ async function initIndexPage() {
                 </div>
             </a>`;
         }).join('');
+
+    // Hiển thị trực tiếp Bảng Vàng Đua Top Học Sinh trên trang chủ
+    const homeLbEl = document.getElementById('homeLeaderboardSection');
+    if (homeLbEl) {
+        homeAllAttemptsCache = attList;
+        homeSubListCache = subList;
+        renderHomeLeaderboard(homeLbEl, attList, subList, selectedSubject || '');
+    }
 
     // Lọc đề
     const subById = Object.fromEntries(subList.map(s => [s.id, s]));
