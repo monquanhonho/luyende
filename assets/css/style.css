@@ -162,3 +162,24 @@ body.is-mobile .card-hover:active {
 .glow-amber {
     box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35), 0 0 15px 2px rgba(251, 191, 36, 0.2);
 }
+
+/* 6. Utility: Hide scrollbar for clean horizontal tab sliding on mobile */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* 7. Mobile form inputs: avoid iOS zoom on focus */
+@media (max-width: 767px) {
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="email"],
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}

@@ -220,38 +220,74 @@ function renderMobileBottomNav() {
 
     const user = getCurrentUser();
     const subParam = getQueryParam('subject');
+    const tabParam = getQueryParam('tab') || 'exams';
 
-    const itemClass = (active) => `flex flex-col items-center justify-center flex-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${active ? 'text-indigo-600 font-extrabold' : 'text-slate-500 hover:text-slate-800'}`;
-    const iconClass = (active, icon) => `text-lg mb-0.5 transition-transform ${active ? 'scale-110 text-indigo-600' : 'text-slate-400'} ${icon}`;
+    const itemClass = (active, color = 'indigo') => {
+        const activeText = color === 'amber' ? 'text-amber-700 font-extrabold' : 'text-indigo-600 font-extrabold';
+        return `flex flex-col items-center justify-center flex-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${active ? activeText : 'text-slate-500 hover:text-slate-800'}`;
+    };
+    const iconClass = (active, icon, color = 'indigo') => {
+        const activeColor = color === 'amber' ? 'text-amber-600' : 'text-indigo-600';
+        return `text-lg mb-0.5 transition-transform ${active ? `scale-110 ${activeColor}` : 'text-slate-400'} ${icon}`;
+    };
 
     navEl.className = 'md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around h-16 px-1';
-    navEl.innerHTML = `
-        <a href="index.html" class="${itemClass(page === 'index' && !subParam)}">
-            <i class="${iconClass(page === 'index' && !subParam, 'fa-solid fa-compass')}"></i>
-            <span>Kho Đề</span>
-        </a>
-        <a href="index.html?subject=TOAN" class="${itemClass(subParam === 'TOAN')}">
-            <i class="${iconClass(subParam === 'TOAN', 'fa-solid fa-square-root-variable')}"></i>
-            <span>Toán 9+</span>
-        </a>
-        <a href="index.html?subject=ANH" class="${itemClass(subParam === 'ANH')}">
-            <i class="${iconClass(subParam === 'ANH', 'fa-solid fa-book-bookmark')}"></i>
-            <span>Tiếng Anh</span>
-        </a>
-        <a href="index.html?subject=LY" class="${itemClass(subParam === 'LY' || subParam === 'HOA')}">
-            <i class="${iconClass(subParam === 'LY' || subParam === 'HOA', 'fa-solid fa-atom')}"></i>
-            <span>Lý - Hóa</span>
-        </a>
-        ${user ? `
-        <a href="history.html" class="${itemClass(page === 'history')}">
-            <i class="${iconClass(page === 'history', 'fa-solid fa-chart-line')}"></i>
-            <span>Kết Quả</span>
-        </a>` : `
-        <a href="login.html" class="${itemClass(page === 'login' || page === 'register')}">
-            <i class="${iconClass(page === 'login' || page === 'register', 'fa-solid fa-circle-user')}"></i>
-            <span>Tài Khoản</span>
-        </a>`}
-    `;
+
+    if (user && user.role === 'admin') {
+        // ĐẶC QUYỀN MOBILE CHO ADMIN: Đầy đủ 5 menu tác vụ quản trị trực tiếp
+        navEl.innerHTML = `
+            <a href="index.html" class="${itemClass(page === 'index')}">
+                <i class="${iconClass(page === 'index', 'fa-solid fa-compass')}"></i>
+                <span>Kho Đề</span>
+            </a>
+            <a href="admin.html?tab=exams" class="${itemClass(page === 'admin' && tabParam === 'exams', 'amber')}">
+                <i class="${iconClass(page === 'admin' && tabParam === 'exams', 'fa-solid fa-folder-plus', 'amber')}"></i>
+                <span>QL Đề</span>
+            </a>
+            <a href="admin.html?tab=questions" class="${itemClass(page === 'admin' && tabParam === 'questions', 'amber')}">
+                <i class="${iconClass(page === 'admin' && tabParam === 'questions', 'fa-solid fa-list-check', 'amber')}"></i>
+                <span>Soạn Câu</span>
+            </a>
+            <a href="admin.html?tab=results" class="${itemClass(page === 'admin' && tabParam === 'results', 'amber')}">
+                <i class="${iconClass(page === 'admin' && tabParam === 'results', 'fa-solid fa-square-poll-vertical', 'amber')}"></i>
+                <span>Bảng Điểm</span>
+            </a>
+            <a href="admin.html?tab=monitor" class="${itemClass(page === 'admin' && tabParam === 'monitor', 'amber')} relative">
+                <i class="${iconClass(page === 'admin' && tabParam === 'monitor', 'fa-solid fa-desktop', 'amber')}"></i>
+                <span>Giám Sát</span>
+                <span class="absolute top-1 right-3 w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+            </a>
+        `;
+    } else {
+        // GIAO DIỆN MOBILE DÀNH CHO HỌC SINH / KHÁCH
+        navEl.innerHTML = `
+            <a href="index.html" class="${itemClass(page === 'index' && !subParam)}">
+                <i class="${iconClass(page === 'index' && !subParam, 'fa-solid fa-compass')}"></i>
+                <span>Kho Đề</span>
+            </a>
+            <a href="index.html?subject=TOAN" class="${itemClass(subParam === 'TOAN')}">
+                <i class="${iconClass(subParam === 'TOAN', 'fa-solid fa-square-root-variable')}"></i>
+                <span>Toán 9+</span>
+            </a>
+            <a href="index.html?subject=ANH" class="${itemClass(subParam === 'ANH')}">
+                <i class="${iconClass(subParam === 'ANH', 'fa-solid fa-book-bookmark')}"></i>
+                <span>Tiếng Anh</span>
+            </a>
+            <a href="index.html?subject=LY" class="${itemClass(subParam === 'LY' || subParam === 'HOA')}">
+                <i class="${iconClass(subParam === 'LY' || subParam === 'HOA', 'fa-solid fa-atom')}"></i>
+                <span>Lý - Hóa</span>
+            </a>
+            ${user ? `
+            <a href="history.html" class="${itemClass(page === 'history')}">
+                <i class="${iconClass(page === 'history', 'fa-solid fa-chart-line')}"></i>
+                <span>Kết Quả</span>
+            </a>` : `
+            <a href="login.html" class="${itemClass(page === 'login' || page === 'register')}">
+                <i class="${iconClass(page === 'login' || page === 'register', 'fa-solid fa-circle-user')}"></i>
+                <span>Tài Khoản</span>
+            </a>`}
+        `;
+    }
 }
 
 // Drawer phiếu trả lời chuyên dụng cho điện thoại (take_exam.html)
@@ -312,7 +348,12 @@ function renderHeader() {
                         </a>` : ''}
                 </nav>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    ${user && user.role === 'admin' ? `
+                        <a href="admin.html" class="md:hidden px-2.5 py-1.5 rounded-xl ${page === 'admin' ? 'bg-amber-500 text-white font-black shadow-sm' : 'bg-amber-50 border border-amber-300 text-amber-800 font-extrabold'} text-xs flex items-center gap-1 active:scale-95 transition" title="Khu vực Quản trị Admin">
+                            <i class="fa-solid fa-user-shield ${page === 'admin' ? 'text-white' : 'text-amber-600'}"></i>
+                            <span>Admin</span>
+                        </a>` : ''}
                     ${user ? `
                         <div class="flex items-center gap-2 sm:gap-3 pl-2 pr-2.5 sm:pr-3 py-1 sm:py-1.5 rounded-2xl bg-slate-100/80 border border-slate-200/70">
                             <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center font-bold text-xs sm:text-sm ${user.role === 'admin' ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white'}">
@@ -453,17 +494,19 @@ async function initIndexPage() {
         return;
     }
 
-    const [{ data: subjects }, { data: exams }, { data: qMeta }, { data: attempts }] = await Promise.all([
+    const [{ data: subjects }, { data: exams }, { data: qMeta }, { data: attempts }, { data: liveSessData }] = await Promise.all([
         client.from('subjects').select('*').order('id'),
         client.from('exams').select('*').eq('is_active', 1).order('subject_id').order('id'),
         client.from('questions').select('exam_id, question_type, points_value'),
-        client.from('exam_attempts').select('*, users(id, username, fullname, class_name, role), exams(id, subject_id, subjects(id, code, name))').order('completed_at', { ascending: false })
+        client.from('exam_attempts').select('*, users(id, username, fullname, class_name, role), exams(id, subject_id, subjects(id, code, name))').order('completed_at', { ascending: false }),
+        client.from('exam_sessions').select('id').eq('status', 'in_progress')
     ]);
 
     const subList = subjects || [];
     const examList = exams || [];
     const qList = qMeta || [];
     const attList = attempts || [];
+    const liveCount = (liveSessData || []).length;
 
     // Đếm câu hỏi & lượt thi
     const qStats = {};
@@ -501,7 +544,48 @@ async function initIndexPage() {
 
     // Hero right box
     const heroRight = document.getElementById('heroRightBox');
-    if (user) {
+    if (user && user.role === 'admin') {
+        heroRight.innerHTML = `
+        <div class="relative flex items-center justify-center">
+            <div class="absolute inset-0 bg-gradient-to-tr from-amber-500/25 via-indigo-500/20 to-rose-500/20 rounded-3xl blur-2xl pointer-events-none"></div>
+
+            <div class="relative w-full bg-white/10 backdrop-blur-xl border border-amber-300/30 rounded-3xl p-5 sm:p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-600 text-white font-black flex items-center justify-center text-sm shadow-md">
+                            ${esc((user.fullname || 'A').charAt(0).toUpperCase())}
+                        </div>
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold block"><i class="fa-solid fa-user-shield mr-1"></i> Bảng Quản Trị Hệ Thống</span>
+                            <h3 class="text-base font-extrabold text-white leading-tight">${esc(user.fullname)}</h3>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-[11px] shadow-sm">ADMIN</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 text-center mb-4">
+                    <div class="bg-slate-900/60 rounded-2xl p-2.5 sm:p-3 border border-white/10">
+                        <div class="text-xl sm:text-2xl font-black text-amber-300">${examList.length}</div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">Đề thi</div>
+                    </div>
+                    <div class="bg-slate-900/60 rounded-2xl p-2.5 sm:p-3 border border-white/10">
+                        <div class="text-xl sm:text-2xl font-black text-emerald-300">${attList.length}</div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">Lượt nộp</div>
+                    </div>
+                    <div class="bg-slate-900/60 rounded-2xl p-2.5 sm:p-3 border border-white/10">
+                        <div class="text-xl sm:text-2xl font-black text-cyan-300">${liveCount}</div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">Đang thi live</div>
+                    </div>
+                </div>
+                <a href="admin.html" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 transition active:scale-95">
+                    <i class="fa-solid fa-sliders"></i> Mở Bảng Quản Trị Admin
+                </a>
+            </div>
+
+            <div class="absolute -top-2.5 right-0 sm:-right-2 px-2.5 sm:px-3 py-1 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-[10px] sm:text-xs shadow-lg shadow-amber-500/30 flex items-center gap-1.5 animate-float-slow">
+                <i class="fa-solid fa-shield-halved text-yellow-200"></i> Quyền Quản Trị Viên
+            </div>
+        </div>`;
+    } else if (user) {
         const avg = myTotal > 0 ? (mySum / myTotal).toFixed(1) : '0.0';
         heroRight.innerHTML = `
         <div class="relative flex items-center justify-center">
@@ -745,9 +829,15 @@ async function initIndexPage() {
                                     <span class="flex items-center gap-1.5"><i class="fa-solid fa-star text-amber-500"></i> Thang 10.00</span>
                                     <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-rose-500"></i> ${attCountByExam[exam.id] || 0} lượt thử sức</span>
                                 </div>
-                                <a href="take_exam.html?id=${exam.id}" class="w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 shadow-rose-500/25">
-                                    <i class="fa-solid fa-fire-flame-curved"></i> ${myBest !== undefined ? 'Luyện lại (Mức 9+)' : 'Thử sức mức 9+'}
-                                </a>
+                                <div class="flex items-center gap-2 w-full sm:w-auto">
+                                    ${user && user.role === 'admin' ? `
+                                        <a href="admin.html?tab=questions&exam_id=${exam.id}" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition" title="Soạn câu hỏi đề này">
+                                            <i class="fa-solid fa-pen-to-square text-amber-600"></i> <span class="hidden sm:inline">Soạn câu</span>
+                                        </a>` : ''}
+                                    <a href="take_exam.html?id=${exam.id}" class="flex-1 sm:flex-initial px-5 py-3 sm:py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 shadow-rose-500/25">
+                                        <i class="fa-solid fa-fire-flame-curved"></i> ${myBest !== undefined ? 'Luyện lại (Mức 9+)' : 'Thử sức mức 9+'}
+                                    </a>
+                                </div>
                             </div>
                         </div>`;
                     }
@@ -782,9 +872,15 @@ async function initIndexPage() {
                                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-star text-amber-500"></i> ${hasMixed ? 'Thang 10.00' : qs.minPt.toFixed(2) + 'đ/câu'}</span>
                                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-indigo-500"></i> ${attCountByExam[exam.id] || 0} lượt thi</span>
                             </div>
-                            <a href="take_exam.html?id=${exam.id}" class="px-4 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm transition flex items-center gap-2 ${st.btn}">
-                                <i class="fa-solid fa-pen-to-square"></i> ${myBest !== undefined ? 'Luyện lại đề này' : 'Bắt đầu làm bài'}
-                            </a>
+                            <div class="flex items-center gap-2 w-full sm:w-auto">
+                                ${user && user.role === 'admin' ? `
+                                    <a href="admin.html?tab=questions&exam_id=${exam.id}" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition" title="Soạn câu hỏi đề này">
+                                        <i class="fa-solid fa-pen-to-square text-amber-600"></i> <span class="hidden sm:inline">Soạn câu</span>
+                                    </a>` : ''}
+                                <a href="take_exam.html?id=${exam.id}" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 ${st.btn}">
+                                    <i class="fa-solid fa-pen-to-square"></i> ${myBest !== undefined ? 'Luyện lại đề này' : 'Bắt đầu làm bài'}
+                                </a>
+                            </div>
                         </div>
                     </div>`;
                 }).join('')}
@@ -1706,6 +1802,8 @@ async function initResultPage() {
                 <button onclick="filterReview('wrong')" id="rev-filter-wrong" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-indigo-600 transition">Chưa trọn điểm</button>
                 <button onclick="filterReview('correct')" id="rev-filter-correct" class="px-3.5 py-2 rounded-lg text-slate-600 hover:text-indigo-600 transition">Đúng hoàn toàn</button>
             </div>
+            ${user && user.role === 'admin' ? `
+            <a href="admin.html?tab=results" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black shadow-sm transition flex items-center gap-1.5"><i class="fa-solid fa-arrow-left"></i> Về Bảng Điểm Admin</a>` : ''}
             <a href="take_exam.html?id=${attempt.exam_id}" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Làm lại đề này</a>
             <a href="index.html" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">Về kho đề</a>
         </div>
@@ -1796,9 +1894,11 @@ async function initHistoryPage() {
 }
 
 // ==========================================================
-// QUẢN TRỊ ADMIN (admin.html) - KHÔNG CÓ TAB PHÂN QUYỀN, KHÔNG 4 Ô HEADER
+// QUẢN TRỊ ADMIN (admin.html) - TỐI ƯU TOÀN DIỆN CHO MOBILE VÀ DESKTOP
 // ==========================================================
 let monitorAutoRefresh = true;
+let currentExamList = [];
+
 function toggleMonitorAutoRefresh() {
     monitorAutoRefresh = !monitorAutoRefresh;
     const btn = document.getElementById('toggleAutoRefreshBtn');
@@ -1810,6 +1910,43 @@ function toggleMonitorAutoRefresh() {
         btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i> Tiếp tục tự động';
         btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold transition';
     }
+}
+
+function toggleMobileAdminForm(boxId) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    box.classList.toggle('hidden');
+    const isHidden = box.classList.contains('hidden');
+    if (boxId === 'adminAddExamBox') {
+        const txt = document.getElementById('toggleAddExamText');
+        if (txt) txt.textContent = isHidden ? 'Thêm Đề Thi Mới (+)' : 'Đóng Form Thêm Đề (×)';
+    } else if (boxId === 'adminAddQBox') {
+        const txt = document.getElementById('toggleAddQText');
+        if (txt) txt.textContent = isHidden ? 'Thêm Câu Hỏi Vào Đề (+)' : 'Đóng Form Soạn Câu (×)';
+    }
+}
+
+function filterAdminResultsTable(term) {
+    const q = (term || '').toLowerCase().trim();
+    const rows = document.querySelectorAll('.admin-result-row');
+    let count = 0;
+    rows.forEach(r => {
+        const text = (r.getAttribute('data-search') || '').toLowerCase();
+        const match = !q || text.includes(q);
+        r.style.display = match ? '' : 'none';
+        if (match) count++;
+    });
+    const countEl = document.getElementById('adminResultCount');
+    if (countEl) countEl.textContent = count;
+}
+
+function filterAdminStudentTable(term) {
+    const q = (term || '').toLowerCase().trim();
+    const rows = document.querySelectorAll('.admin-student-row');
+    rows.forEach(r => {
+        const text = (r.getAttribute('data-search') || '').toLowerCase();
+        r.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
 }
 
 function toggleAdminQuestionFields() {
@@ -1838,6 +1975,78 @@ async function adminDeleteQuestion(qId, examId) {
     window.location.href = `admin.html?tab=questions&exam_id=${examId}`;
 }
 
+async function adminDeleteAttempt(attId) {
+    if (!confirm('Bạn có chắc chắn muốn xóa bài nộp này của học sinh?')) return;
+    const client = getSb();
+    await client.from('attempt_answers').delete().eq('attempt_id', attId);
+    await client.from('exam_attempts').delete().eq('id', attId);
+    setFlash('success', 'Đã xóa kết quả thi thành công.');
+    window.location.reload();
+}
+
+function adminEditExam(examId) {
+    const ex = currentExamList.find(e => Number(e.id) === Number(examId));
+    if (!ex) return;
+    let modal = document.getElementById('adminEditExamModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'adminEditExamModal';
+        modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4';
+        document.body.appendChild(modal);
+    }
+    modal.classList.remove('hidden');
+    modal.innerHTML = `
+    <div class="bg-white rounded-3xl p-6 sm:p-7 max-w-lg w-full shadow-2xl border border-slate-200 animate-slide-up max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-amber-500"></i> Sửa Thông Tin Đề Thi</h3>
+            <button onclick="document.getElementById('adminEditExamModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="editExamForm" class="space-y-3.5">
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tên đề thi *</label>
+                <input type="text" id="editExamTitle" required value="${esc(ex.title)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-indigo-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Thời gian (phút)</label>
+                    <input type="number" id="editExamDur" value="${ex.duration_minutes}" min="5" max="180" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mức độ</label>
+                    <select id="editExamLevel" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-indigo-500">
+                        <option value="Chuẩn THPT QG" ${ex.level === 'Chuẩn THPT QG' ? 'selected' : ''}>Chuẩn THPT QG</option>
+                        <option value="Phân hóa mạnh" ${ex.level === 'Phân hóa mạnh' ? 'selected' : ''}>Phân hóa mạnh (9+)</option>
+                        <option value="Cơ bản" ${ex.level === 'Cơ bản' ? 'selected' : ''}>Cơ bản</option>
+                        <option value="Thông hiểu" ${ex.level === 'Thông hiểu' ? 'selected' : ''}>Thông hiểu</option>
+                        <option value="Vận dụng cao" ${ex.level === 'Vận dụng cao' ? 'selected' : ''}>Vận dụng cao</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Mô tả chuyên đề</label>
+                <textarea id="editExamDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500">${esc(ex.description || '')}</textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('adminEditExamModal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Hủy</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i> Lưu Thay Đổi</button>
+            </div>
+        </form>
+    </div>`;
+
+    document.getElementById('editExamForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const client = getSb();
+        await client.from('exams').update({
+            title: document.getElementById('editExamTitle').value.trim(),
+            duration_minutes: Number(document.getElementById('editExamDur').value),
+            level: document.getElementById('editExamLevel').value,
+            description: document.getElementById('editExamDesc').value.trim()
+        }).eq('id', examId);
+        setFlash('success', 'Đã cập nhật thông tin đề thi.');
+        window.location.reload();
+    });
+}
+
 async function initAdminPage() {
     const user = getCurrentUser();
     if (!user || user.role !== 'admin') {
@@ -1859,6 +2068,7 @@ async function initAdminPage() {
 
     const subList = subjects || [];
     const examList = exams || [];
+    currentExamList = examList;
     const liveCount = (liveSessions || []).length;
     const manageExamId = Number(getQueryParam('exam_id')) || (examList[0]?.id || 0);
 
@@ -1870,8 +2080,14 @@ async function initAdminPage() {
         (qAll || []).forEach(q => { qCountByExam[q.exam_id] = (qCountByExam[q.exam_id] || 0) + 1; });
 
         tabBodyHtml = `
+        <div class="lg:hidden mb-4">
+            <button type="button" onclick="toggleMobileAdminForm('adminAddExamBox')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                <i class="fa-solid fa-plus-circle"></i> <span id="toggleAddExamText">Thêm Đề Thi Mới (+)</span>
+            </button>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
+            <div id="adminAddExamBox" class="hidden lg:block lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
                 <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-plus-circle text-indigo-600"></i> Thêm Đề Thi Mới</h2>
                 <form id="adminAddExamForm" class="space-y-4">
                     <div>
@@ -1909,22 +2125,37 @@ async function initAdminPage() {
             </div>
 
             <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between"><h2 class="font-extrabold text-slate-800">Danh Sách Toàn Bộ Đề Thi (${examList.length})</h2></div>
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h2 class="font-extrabold text-slate-800">Danh Sách Toàn Bộ Đề Thi (${examList.length})</h2>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
-                        <thead><tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70"><th class="py-3.5 px-5">Môn</th><th class="py-3.5 px-4">Tên đề thi</th><th class="py-3.5 px-3 text-center">Câu hỏi</th><th class="py-3.5 px-3 text-center">Phút</th><th class="py-3.5 px-5 text-right">Thao tác</th></tr></thead>
+                        <thead>
+                            <tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70">
+                                <th class="py-3.5 px-4 sm:px-5">Môn</th>
+                                <th class="py-3.5 px-3 sm:px-4">Tên đề thi</th>
+                                <th class="py-3.5 px-2 sm:px-3 text-center">Câu hỏi</th>
+                                <th class="py-3.5 px-2 sm:px-3 text-center">Phút</th>
+                                <th class="py-3.5 px-4 sm:px-5 text-right">Thao tác</th>
+                            </tr>
+                        </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
                             ${examList.map(ex => {
                                 const st = getSubjectBadgeStyle(ex.subjects?.code || 'TOAN');
                                 return `
                                 <tr class="hover:bg-slate-50/80 transition">
-                                    <td class="py-3.5 px-5"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${st.badge}">${esc(ex.subjects?.name || '')}</span></td>
-                                    <td class="py-3.5 px-4"><div class="font-bold text-slate-800">${esc(ex.title)}</div><div class="text-xs text-slate-400">${ex.level === 'Phân hóa mạnh' ? `<span class="font-bold text-rose-600"><i class="fa-solid fa-fire text-amber-500 mr-1"></i>Phân hóa mạnh (9+)</span>` : esc(ex.level)}</div></td>
-                                    <td class="py-3.5 px-3 text-center font-bold text-indigo-600">${qCountByExam[ex.id] || 0}</td>
-                                    <td class="py-3.5 px-3 text-center font-semibold text-slate-600">${ex.duration_minutes}'</td>
-                                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                                        <a href="admin.html?tab=questions&exam_id=${ex.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs mr-1">Soạn câu hỏi</a>
-                                        <button onclick="adminDeleteExam(${ex.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+                                    <td class="py-3.5 px-4 sm:px-5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${st.badge}">${esc(ex.subjects?.name || '')}</span></td>
+                                    <td class="py-3.5 px-3 sm:px-4">
+                                        <div class="font-bold text-slate-800 line-clamp-1">${esc(ex.title)}</div>
+                                        <div class="text-xs text-slate-400">${ex.level === 'Phân hóa mạnh' ? `<span class="font-bold text-rose-600"><i class="fa-solid fa-fire text-amber-500 mr-1"></i>Phân hóa mạnh (9+)</span>` : esc(ex.level)}</div>
+                                    </td>
+                                    <td class="py-3.5 px-2 sm:px-3 text-center font-bold text-indigo-600">${qCountByExam[ex.id] || 0}</td>
+                                    <td class="py-3.5 px-2 sm:px-3 text-center font-semibold text-slate-600">${ex.duration_minutes}'</td>
+                                    <td class="py-3.5 px-4 sm:px-5 text-right whitespace-nowrap">
+                                        <a href="take_exam.html?id=${ex.id}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs mr-1" title="Xem trước / Làm thử"><i class="fa-solid fa-eye"></i><span class="hidden sm:inline"> Xem</span></a>
+                                        <a href="admin.html?tab=questions&exam_id=${ex.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs mr-1"><i class="fa-solid fa-pen-to-square"></i><span class="hidden sm:inline"> Soạn</span></a>
+                                        <button onclick="adminEditExam(${ex.id})" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs mr-1" title="Sửa thông tin đề"><i class="fa-solid fa-pen"></i></button>
+                                        <button onclick="adminDeleteExam(${ex.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="Xóa đề"><i class="fa-solid fa-trash"></i></button>
                                     </td>
                                 </tr>`;
                             }).join('')}
@@ -1944,12 +2175,21 @@ async function initAdminPage() {
                     ${examList.map(ex => `<option value="${ex.id}" ${ex.id === manageExamId ? 'selected' : ''}>[${esc(ex.subjects?.name || '')}] ${esc(ex.title)}</option>`).join('')}
                 </select>
             </div>
-            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-2 rounded-xl">Hiện có: ${examQs.length} câu hỏi</span>
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-2 rounded-xl">Hiện có: ${examQs.length} câu hỏi</span>
+                <a href="take_exam.html?id=${manageExamId}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center gap-1.5"><i class="fa-solid fa-play"></i> Xem đề</a>
+            </div>
+        </div>
+
+        <div class="lg:hidden mb-4">
+            <button type="button" onclick="toggleMobileAdminForm('adminAddQBox')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                <i class="fa-solid fa-circle-plus"></i> <span id="toggleAddQText">Thêm Câu Hỏi Vào Đề (+)</span>
+            </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm">
-                <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-circle-plus text-indigo-600"></i> Thêm Câu Hỏi Vào Đề</h2>
+            <div id="adminAddQBox" class="hidden lg:block lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+                <h2 class="text-lg font-extrabold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-circle-plus text-indigo-600"></i> Thêm Câu Hỏi Mới</h2>
                 <form id="adminAddQForm" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Dạng câu hỏi 2026 *</label>
@@ -2006,6 +2246,39 @@ async function initAdminPage() {
             <div class="lg:col-span-7 space-y-4">
                 ${examQs.length === 0 ? `<div class="bg-white rounded-3xl border border-slate-200 p-10 text-center text-slate-500 text-sm">Đề thi này chưa có câu hỏi nào.</div>` : examQs.map((q, idx) => {
                     const ti = getQuestionTypeInfo(q.question_type || 'mcq');
+                    const qType = q.question_type || 'mcq';
+                    let optionsHtml = '';
+                    if (qType === 'mcq') {
+                        optionsHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2.5 mb-2 text-xs">
+                            <div class="px-2.5 py-1.5 rounded-lg border ${q.correct_option === 'A' ? 'bg-emerald-50 border-emerald-300 font-bold text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><strong>A.</strong> ${esc(q.option_a || '')}</div>
+                            <div class="px-2.5 py-1.5 rounded-lg border ${q.correct_option === 'B' ? 'bg-emerald-50 border-emerald-300 font-bold text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><strong>B.</strong> ${esc(q.option_b || '')}</div>
+                            <div class="px-2.5 py-1.5 rounded-lg border ${q.correct_option === 'C' ? 'bg-emerald-50 border-emerald-300 font-bold text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><strong>C.</strong> ${esc(q.option_c || '')}</div>
+                            <div class="px-2.5 py-1.5 rounded-lg border ${q.correct_option === 'D' ? 'bg-emerald-50 border-emerald-300 font-bold text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}"><strong>D.</strong> ${esc(q.option_d || '')}</div>
+                        </div>`;
+                    } else if (qType === 'true_false') {
+                        const corr = (q.correct_option || '').split(',');
+                        optionsHtml = `
+                        <div class="space-y-1.5 mt-2.5 mb-2 text-xs">
+                            ${[
+                                { k: 'a', t: q.option_a, v: corr[0] },
+                                { k: 'b', t: q.option_b, v: corr[1] },
+                                { k: 'c', t: q.option_c, v: corr[2] },
+                                { k: 'd', t: q.option_d, v: corr[3] }
+                            ].map(it => `
+                                <div class="px-2.5 py-1.5 rounded-lg bg-violet-50/60 border border-violet-100 flex items-center justify-between">
+                                    <span class="text-slate-700"><strong>${it.k})</strong> ${esc(it.t || '')}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-black ${it.v === 'D' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${it.v === 'D' ? 'ĐÚNG' : 'SAI'}</span>
+                                </div>
+                            `).join('')}
+                        </div>`;
+                    } else if (qType === 'short_answer') {
+                        optionsHtml = `
+                        <div class="mt-2 mb-2 text-xs">
+                            <span class="px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-900 font-bold inline-block">Đáp án số chính xác: <strong class="text-teal-700 text-sm font-black">${esc(q.correct_option || '')}</strong></span>
+                        </div>`;
+                    }
+
                     return `
                     <div class="bg-white rounded-3xl border border-slate-200/80 p-5 shadow-sm">
                         <div class="flex items-start justify-between gap-3 mb-2">
@@ -2015,9 +2288,11 @@ async function initAdminPage() {
                                 <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold border ${getDifficultyBadgeStyle(q.difficulty)}">${esc(q.difficulty)}</span>
                                 <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">Đáp án: ${esc(q.correct_option)} (${Number(q.points_value).toFixed(2)}đ)</span>
                             </div>
-                            <button onclick="adminDeleteQuestion(${q.id}, ${manageExamId})" class="text-rose-500 hover:text-rose-700 text-xs font-bold"><i class="fa-solid fa-trash"></i> Xóa</button>
+                            <button onclick="adminDeleteQuestion(${q.id}, ${manageExamId})" class="text-rose-500 hover:text-rose-700 text-xs font-bold transition p-1"><i class="fa-solid fa-trash"></i> Xóa</button>
                         </div>
-                        <p class="text-sm font-bold text-slate-800 mb-2">${esc(q.question_text)}</p>
+                        <p class="text-sm font-bold text-slate-800 mb-2 leading-relaxed">${esc(q.question_text)}</p>
+                        ${optionsHtml}
+                        ${q.explanation ? `<div class="text-xs text-slate-500 bg-slate-50 border border-slate-200/60 rounded-xl p-2.5 mt-2"><strong class="text-indigo-600"><i class="fa-solid fa-lightbulb mr-1"></i> Lời giải:</strong> ${esc(q.explanation)}</div>` : ''}
                     </div>`;
                 }).join('')}
             </div>
@@ -2031,26 +2306,36 @@ async function initAdminPage() {
 
         tabBodyHtml = `
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="px-6 py-4 border-b border-slate-100"><h2 class="font-extrabold text-slate-800">Bảng Điểm Luyện Đề &amp; Giám Sát Toàn Trường</h2></div>
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-extrabold text-slate-800">Bảng Điểm Luyện Đề &amp; Giám Sát Toàn Trường</h2>
+                    <div class="text-xs text-slate-500 mt-0.5">Tổng số: <span id="adminResultCount" class="font-bold text-indigo-600">${list.length}</span> bài nộp</div>
+                </div>
+                <input type="text" oninput="filterAdminResultsTable(this.value)" placeholder="🔍 Tìm theo tên học sinh, tài khoản, đề thi..." class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-indigo-500">
+            </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead><tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70"><th class="py-3.5 px-6">Học sinh</th><th class="py-3.5 px-4">Môn &amp; Đề thi</th><th class="py-3.5 px-4 text-center">Kết quả</th><th class="py-3.5 px-4 text-center">Thời gian làm</th><th class="py-3.5 px-4 text-center">Thoát màn hình</th><th class="py-3.5 px-4 text-center">Điểm số</th><th class="py-3.5 px-4">Thời gian nộp</th><th class="py-3.5 px-6 text-right">Chi tiết</th></tr></thead>
+                    <thead><tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70"><th class="py-3.5 px-5">Học sinh</th><th class="py-3.5 px-4">Môn &amp; Đề thi</th><th class="py-3.5 px-3 text-center">Kết quả</th><th class="py-3.5 px-3 text-center">Thời gian</th><th class="py-3.5 px-3 text-center">Thoát màn hình</th><th class="py-3.5 px-3 text-center">Điểm số</th><th class="py-3.5 px-4">Thời gian nộp</th><th class="py-3.5 px-5 text-right">Chi tiết</th></tr></thead>
                     <tbody class="divide-y divide-slate-100 text-sm">
                         ${list.map(row => {
                             const st = getSubjectBadgeStyle(row.exams?.subjects?.code || 'TOAN');
                             const m = Math.floor(row.time_spent_seconds / 60);
                             const s = row.time_spent_seconds % 60;
                             const exits = Number(row.tab_switch_count || 0);
+                            const searchStr = `${esc(row.users?.fullname || '')} ${esc(row.users?.username || '')} ${esc(row.exams?.title || '')}`.toLowerCase();
                             return `
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="py-4 px-6"><div class="font-bold text-slate-800">${esc(row.users?.fullname || '')}</div><div class="text-xs text-slate-400">@${esc(row.users?.username || '')}</div></td>
-                                <td class="py-4 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${st.badge} mr-1.5">${esc(row.exams?.subjects?.name || '')}</span><span class="font-bold text-slate-700">${esc(row.exams?.title || '')}</span></td>
-                                <td class="py-4 px-4 text-center font-bold text-slate-600">${row.correct_count}/${row.total_questions}</td>
-                                <td class="py-4 px-4 text-center font-bold text-slate-700">${String(m).padStart(2,'0')} phút ${String(s).padStart(2,'0')}s</td>
-                                <td class="py-4 px-4 text-center"><span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${exits > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${exits} lần</span></td>
-                                <td class="py-4 px-4 text-center"><span class="px-3 py-1 rounded-xl text-sm font-black bg-indigo-100 text-indigo-800">${parseFloat(row.score).toFixed(2)}</span></td>
-                                <td class="py-4 px-4 text-xs text-slate-500">${formatDateTimeVN(row.completed_at)}</td>
-                                <td class="py-4 px-6 text-right"><a href="result.html?attempt_id=${row.id}" class="text-xs font-bold text-indigo-600 hover:underline">Xem bài làm</a></td>
+                            <tr class="admin-result-row hover:bg-slate-50/80 transition" data-search="${searchStr}">
+                                <td class="py-3.5 px-5"><div class="font-bold text-slate-800">${esc(row.users?.fullname || '')}</div><div class="text-xs text-slate-400">@${esc(row.users?.username || '')}</div></td>
+                                <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${st.badge} mr-1.5">${esc(row.exams?.subjects?.name || '')}</span><span class="font-bold text-slate-700">${esc(row.exams?.title || '')}</span></td>
+                                <td class="py-3.5 px-3 text-center font-bold text-slate-600">${row.correct_count}/${row.total_questions}</td>
+                                <td class="py-3.5 px-3 text-center font-bold text-slate-700">${String(m).padStart(2,'0')}p ${String(s).padStart(2,'0')}s</td>
+                                <td class="py-3.5 px-3 text-center"><span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${exits > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${exits} lần</span></td>
+                                <td class="py-3.5 px-3 text-center"><span class="px-3 py-1 rounded-xl text-sm font-black bg-indigo-100 text-indigo-800">${parseFloat(row.score).toFixed(2)}</span></td>
+                                <td class="py-3.5 px-4 text-xs text-slate-500">${formatDateTimeVN(row.completed_at)}</td>
+                                <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                                    <a href="result.html?attempt_id=${row.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs mr-1"><i class="fa-solid fa-eye"></i> Xem</a>
+                                    <button onclick="adminDeleteAttempt(${row.id})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs" title="Xóa kết quả này"><i class="fa-solid fa-trash"></i></button>
+                                </td>
                             </tr>`;
                         }).join('')}
                     </tbody>
@@ -2076,10 +2361,10 @@ async function initAdminPage() {
         tabBodyHtml = `
         <div class="space-y-6">
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-extrabold text-slate-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> Học sinh đang làm bài trực tiếp (${liveSess.length})</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Tự động cập nhật mỗi 10 giây • Phát hiện chuyển tab / thoát màn hình theo thời gian thực.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Tự động cập nhật mỗi 10 giây • Giám sát chuyển tab / thoát màn hình realtime.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="toggleMonitorAutoRefresh()" id="toggleAutoRefreshBtn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"><i class="fa-solid fa-pause mr-1"></i> Tạm dừng tự động</button>
@@ -2089,7 +2374,7 @@ async function initAdminPage() {
                 ${liveSess.length === 0 ? `<div class="p-8 text-center text-slate-500 text-sm">Hiện tại không có học sinh nào đang làm bài thi trực tuyến.</div>` : `
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
-                        <thead><tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70"><th class="py-3.5 px-6">Học sinh</th><th class="py-3.5 px-4">Đang làm đề</th><th class="py-3.5 px-4 text-center">Tiến độ</th><th class="py-3.5 px-4 text-center">Đã làm (phút)</th><th class="py-3.5 px-4 text-center">Thoát màn hình</th></tr></thead>
+                        <thead><tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70"><th class="py-3.5 px-6">Học sinh</th><th class="py-3.5 px-4">Đang làm đề</th><th class="py-3.5 px-4 text-center">Tiến độ</th><th class="py-3.5 px-4 text-center">Đã làm</th><th class="py-3.5 px-4 text-center">Thoát màn hình</th></tr></thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
                             ${liveSess.map(ls => {
                                 const st = getSubjectBadgeStyle(ls.exams?.subjects?.code || 'TOAN');
@@ -2111,7 +2396,13 @@ async function initAdminPage() {
             </div>
 
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-100"><h2 class="font-extrabold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-users-viewfinder text-indigo-600"></i> Tình trạng hoạt động &amp; Lịch sử đề đã làm của từng Học sinh (${stuList.length})</h2></div>
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-users-viewfinder text-indigo-600"></i> Danh Sách Học Sinh &amp; Lịch Sử Luyện Đề (${stuList.length})</h2>
+                        <div class="text-xs text-slate-500 mt-0.5">Theo dõi trạng thái online &amp; kết quả làm bài của từng học sinh</div>
+                    </div>
+                    <input type="text" oninput="filterAdminStudentTable(this.value)" placeholder="🔍 Tìm học sinh theo tên hoặc username..." class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold outline-none focus:border-indigo-500">
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead><tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70"><th class="py-3.5 px-6">Học sinh</th><th class="py-3.5 px-4 text-center">Trạng thái</th><th class="py-3.5 px-4">Các đề đã làm</th><th class="py-3.5 px-4 text-center">Tổng thoát màn hình</th></tr></thead>
@@ -2121,8 +2412,9 @@ async function initAdminPage() {
                                 const isInExam = liveSess.some(l => Number(l.user_id) === Number(stu.id));
                                 const myAtts = attByUser[stu.id] || [];
                                 const totalExits = myAtts.reduce((sum, a) => sum + Number(a.tab_switch_count || 0), 0);
+                                const searchStr = `${esc(stu.fullname || '')} ${esc(stu.username || '')}`.toLowerCase();
                                 return `
-                                <tr class="hover:bg-slate-50/80 transition align-top">
+                                <tr class="admin-student-row hover:bg-slate-50/80 transition align-top" data-search="${searchStr}">
                                     <td class="py-4 px-6"><div class="font-bold text-slate-800">${esc(stu.fullname)}</div><div class="text-xs text-slate-400">@${esc(stu.username)}</div></td>
                                     <td class="py-4 px-4 text-center">
                                         ${isInExam ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700">Đang làm đề</span>'
@@ -2146,19 +2438,32 @@ async function initAdminPage() {
     }
 
     document.getElementById('adminContainer').innerHTML = `
-    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white mb-8 shadow-lg">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-extrabold uppercase"><i class="fa-solid fa-user-shield"></i> Khu Vực Quản Trị Viên (Admin)</span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold mt-2">Quản Lý Kho Đề Toán • Anh • Lý • Hóa</h1>
-        <p class="text-slate-300 text-xs sm:text-sm mt-1">Thêm đề thi mới, biên soạn câu hỏi trắc nghiệm và theo dõi bảng điểm, giám sát học sinh làm bài.</p>
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl sm:rounded-3xl p-5 sm:p-8 text-white mb-6 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-black uppercase"><i class="fa-solid fa-user-shield"></i> Khu Vực Quản Trị Viên (Admin)</span>
+                <h1 class="text-xl sm:text-3xl font-black mt-2">Quản Lý Kho Đề Toán • Anh • Lý • Hóa</h1>
+                <p class="text-slate-300 text-xs sm:text-sm mt-1">Biên soạn đề thi, cập nhật câu hỏi 2026, theo dõi bảng điểm và giám sát thí sinh.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5"><i class="fa-solid fa-eye"></i> Xem Trang Chủ</a>
+            </div>
+        </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-slate-200 pb-3">
-        <a href="admin.html?tab=exams" class="px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2 ${tab === 'exams' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}"><i class="fa-solid fa-folder-plus"></i> 1. Quản lý Đề thi</a>
-        <a href="admin.html?tab=questions&exam_id=${manageExamId}" class="px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2 ${tab === 'questions' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}"><i class="fa-solid fa-list-check"></i> 2. Câu hỏi &amp; Đáp án</a>
-        <a href="admin.html?tab=results" class="px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2 ${tab === 'results' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}"><i class="fa-solid fa-square-poll-vertical"></i> 3. Bảng điểm</a>
-        <a href="admin.html?tab=monitor" class="px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2 ${tab === 'monitor' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'}">
-            <i class="fa-solid fa-desktop"></i> 4. Giám sát Học sinh
-            ${liveCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-white text-rose-600 font-black animate-pulse">${liveCount}</span>` : ''}
+    <div class="flex overflow-x-auto no-scrollbar gap-2 mb-6 border-b border-slate-200 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <a href="admin.html?tab=exams" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${tab === 'exams' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+            <i class="fa-solid fa-folder-plus"></i> <span>1. Đề thi (${examList.length})</span>
+        </a>
+        <a href="admin.html?tab=questions&exam_id=${manageExamId}" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${tab === 'questions' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+            <i class="fa-solid fa-list-check"></i> <span>2. Soạn câu hỏi</span>
+        </a>
+        <a href="admin.html?tab=results" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${tab === 'results' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+            <i class="fa-solid fa-square-poll-vertical"></i> <span>3. Bảng điểm</span>
+        </a>
+        <a href="admin.html?tab=monitor" class="shrink-0 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 ${tab === 'monitor' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'}">
+            <i class="fa-solid fa-desktop"></i> <span>4. Giám sát Live</span>
+            ${liveCount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white text-rose-600 font-black animate-pulse">${liveCount}</span>` : ''}
         </a>
     </div>
     ${tabBodyHtml}`;
