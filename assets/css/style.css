@@ -17,3 +17,60 @@ body {
     transform: translateY(-4px);
     box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
 }
+
+/* ==========================================================
+   PREMIUM LEADERBOARD STYLES (BẢNG VINH DANH CAO CẤP)
+   ========================================================== */
+@keyframes goldShine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+}
+
+.animate-gold-shine {
+    position: relative;
+    overflow: hidden;
+}
+
+.animate-gold-shine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.45) 50%,
+        rgba(255, 255, 255, 0) 100%
+    );
+    transform: skewX(-25deg);
+    animation: goldShine 3.5s infinite ease-in-out;
+}
+
+@keyframes floatGentle {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+.animate-float-gentle {
+    animation: floatGentle 4s ease-in-out infinite;
+}
+
+.glow-gold {
+    box-shadow: 0 10px 30px -5px rgba(245, 158, 11, 0.35), 0 0 15px 2px rgba(251, 191, 36, 0.2);
+}
+
+.glow-silver {
+    box-shadow: 0 10px 25px -5px rgba(148, 163, 184, 0.3), 0 0 12px 1px rgba(203, 213, 225, 0.2);
+}
+
+.glow-bronze {
+    box-shadow: 0 10px 25px -5px rgba(234, 88, 12, 0.25), 0 0 12px 1px rgba(251, 146, 60, 0.2);
+}
+
+.glass-card-premium {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
