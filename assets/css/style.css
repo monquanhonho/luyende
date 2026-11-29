@@ -3,6 +3,16 @@ body {
     font-family: 'Be Vietnam Pro', sans-serif;
     background-color: #f8fafc;
     overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Device: Mobile App Mode */
+body.is-mobile {
+    padding-bottom: 70px; /* Space for bottom mobile nav bar */
+}
+
+body.is-mobile.is-taking-exam {
+    padding-bottom: 80px; /* Space for exam bottom action bar */
 }
 
 /* Glassmorphism Navigation */
@@ -14,8 +24,8 @@ body {
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
 }
 ::-webkit-scrollbar-track {
     background: #f1f5f9;
@@ -33,9 +43,18 @@ body {
     transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card-hover:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 30px -8px rgba(15, 23, 42, 0.1), 0 10px 15px -6px rgba(15, 23, 42, 0.05);
+@media (hover: hover) and (pointer: fine) {
+    .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 30px -8px rgba(15, 23, 42, 0.1), 0 10px 15px -6px rgba(15, 23, 42, 0.05);
+    }
+}
+
+/* Mobile active tap feedback */
+body.is-mobile button:active,
+body.is-mobile a:active,
+body.is-mobile .card-hover:active {
+    transform: scale(0.98);
 }
 
 /* ==========================================================
@@ -117,20 +136,18 @@ body {
     animation: shineSweep 4s infinite ease-in-out;
 }
 
-/* 4. Fade In Up Entrance */
-@keyframes fadeInUp {
+/* 4. Bottom Sheet Slide Up (Mobile Drawer) */
+@keyframes slideUpDrawer {
     from {
-        opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(100%);
     }
     to {
-        opacity: 1;
         transform: translateY(0);
     }
 }
 
-.animate-fade-in-up {
-    animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+.animate-slide-up {
+    animation: slideUpDrawer 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* 5. Glowing Shadow Accents */

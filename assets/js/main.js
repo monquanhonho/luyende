@@ -185,6 +185,96 @@ function formatDateTimeVN(isoStr) {
 // ==========================================================
 // HEADER, FOOTER & FLASH RENDERER
 // ==========================================================
+
+// ==========================================================
+// THIẾT KẾ ĐẶC QUYỀN MÁY TÍNH vs ĐIỆN THOẠI (DEVICE UX)
+// ==========================================================
+function isMobileView() {
+    return window.innerWidth < 768;
+}
+
+function updateDeviceClasses() {
+    const isMob = isMobileView();
+    document.body.classList.toggle('is-mobile', isMob);
+    document.body.classList.toggle('is-desktop', !isMob);
+}
+
+window.addEventListener('resize', () => {
+    updateDeviceClasses();
+});
+
+function renderMobileBottomNav() {
+    const page = document.body.getAttribute('data-page') || 'index';
+    if (page === 'take_exam') {
+        const existing = document.getElementById('mobileBottomNav');
+        if (existing) existing.remove();
+        return;
+    }
+
+    let navEl = document.getElementById('mobileBottomNav');
+    if (!navEl) {
+        navEl = document.createElement('nav');
+        navEl.id = 'mobileBottomNav';
+        document.body.appendChild(navEl);
+    }
+
+    const user = getCurrentUser();
+    const subParam = getQueryParam('subject');
+
+    const itemClass = (active) => `flex flex-col items-center justify-center flex-1 py-1.5 text-[10px] font-bold transition active:scale-95 ${active ? 'text-indigo-600 font-extrabold' : 'text-slate-500 hover:text-slate-800'}`;
+    const iconClass = (active, icon) => `text-lg mb-0.5 transition-transform ${active ? 'scale-110 text-indigo-600' : 'text-slate-400'} ${icon}`;
+
+    navEl.className = 'md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] flex items-center justify-around h-16 px-1';
+    navEl.innerHTML = `
+        <a href="index.html" class="${itemClass(page === 'index' && !subParam)}">
+            <i class="${iconClass(page === 'index' && !subParam, 'fa-solid fa-compass')}"></i>
+            <span>Kho Đề</span>
+        </a>
+        <a href="index.html?subject=TOAN" class="${itemClass(subParam === 'TOAN')}">
+            <i class="${iconClass(subParam === 'TOAN', 'fa-solid fa-square-root-variable')}"></i>
+            <span>Toán 9+</span>
+        </a>
+        <a href="index.html?subject=ANH" class="${itemClass(subParam === 'ANH')}">
+            <i class="${iconClass(subParam === 'ANH', 'fa-solid fa-book-bookmark')}"></i>
+            <span>Tiếng Anh</span>
+        </a>
+        <a href="index.html?subject=LY" class="${itemClass(subParam === 'LY' || subParam === 'HOA')}">
+            <i class="${iconClass(subParam === 'LY' || subParam === 'HOA', 'fa-solid fa-atom')}"></i>
+            <span>Lý - Hóa</span>
+        </a>
+        ${user ? `
+        <a href="history.html" class="${itemClass(page === 'history')}">
+            <i class="${iconClass(page === 'history', 'fa-solid fa-chart-line')}"></i>
+            <span>Kết Quả</span>
+        </a>` : `
+        <a href="login.html" class="${itemClass(page === 'login' || page === 'register')}">
+            <i class="${iconClass(page === 'login' || page === 'register', 'fa-solid fa-circle-user')}"></i>
+            <span>Tài Khoản</span>
+        </a>`}
+    `;
+}
+
+// Drawer phiếu trả lời chuyên dụng cho điện thoại (take_exam.html)
+function toggleMobileQuestionDrawer(open) {
+    const drawer = document.getElementById('mobileQuestionDrawer');
+    if (!drawer) return;
+    if (open) {
+        drawer.classList.remove('hidden');
+    } else {
+        drawer.classList.add('hidden');
+    }
+}
+
+function scrollToQuestionMobile(idx) {
+    toggleMobileQuestionDrawer(false);
+    const target = document.getElementById(`q-${idx}`);
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('ring-4', 'ring-indigo-400');
+        setTimeout(() => target.classList.remove('ring-4', 'ring-indigo-400'), 1500);
+    }
+}
+
 function renderHeader() {
     const el = document.getElementById('appHeader');
     if (!el) return;
@@ -1129,6 +1219,7 @@ function confirmSubmitExam() {
 }
 
 async function initTakeExamPage() {
+    document.body.classList.add('is-taking-exam');
     const user = getCurrentUser();
     if (!user) {
         setFlash('error', 'Vui lòng đăng nhập để bắt đầu làm bài thi.');
@@ -1306,18 +1397,51 @@ async function initTakeExamPage() {
             </div>
         </div>
 
-        <!-- Sticky Bottom Bar for Mobile -->
-        <div class="lg:hidden fixed bottom-3 left-3 right-3 z-40 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-4 py-3 shadow-2xl border border-white/15 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="fa-regular fa-clock text-amber-400"></i>
-                <span id="mobileCountdownTimer" class="font-black text-amber-300 text-sm tracking-wider">--:--</span>
+        <!-- Sticky Bottom Bar for Mobile (Thanh điều khiển tinh gọn riêng cho điện thoại) -->
+        <div class="lg:hidden fixed bottom-3 left-3 right-3 z-40 bg-slate-900/95 backdrop-blur-md text-white rounded-2xl px-3.5 py-2.5 shadow-2xl border border-white/15 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+                <i class="fa-regular fa-clock text-amber-400 text-sm"></i>
+                <span id="mobileCountdownTimer" class="font-black text-amber-300 text-xs sm:text-sm tracking-wider">--:--</span>
             </div>
-            <div class="text-xs text-slate-300 font-semibold">
-                <span id="mobileAnsweredCount">0</span>/${totalQuestions} câu
-            </div>
-            <button type="button" onclick="confirmSubmitExam()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-extrabold text-xs shadow-md active:scale-95 transition">
-                <i class="fa-solid fa-paper-plane mr-1"></i> Nộp bài
+            <button type="button" onclick="toggleMobileQuestionDrawer(true)" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-indigo-200 border border-white/10 text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-list-ol text-amber-300"></i>
+                <span><strong id="mobileAnsweredCount" class="text-white">0</strong>/${totalQuestions} câu</span>
             </button>
+            <button type="button" onclick="confirmSubmitExam()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-black text-xs shadow-md active:scale-95 transition flex items-center gap-1">
+                <i class="fa-solid fa-paper-plane text-[10px]"></i> Nộp bài
+            </button>
+        </div>
+
+        <!-- Mobile Drawer Phiếu Câu Hỏi (Trượt từ đáy lên như app điện thoại) -->
+        <div id="mobileQuestionDrawer" class="hidden lg:hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex flex-col justify-end">
+            <div class="bg-white rounded-t-3xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto animate-slide-up border-t border-slate-200">
+                <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-black">
+                            <i class="fa-solid fa-grid-2"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-slate-900 text-sm">Phiếu Câu Hỏi Trực Tuyến</h3>
+                            <div class="text-[11px] text-slate-500 font-medium">Bấm vào câu để cuộn nhanh đến câu đó</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleMobileQuestionDrawer(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center font-bold text-sm">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-5 gap-2 mb-5">
+                    ${currentQuestions.map((q, idx) => `
+                        <button type="button" onclick="scrollToQuestionMobile(${idx})" id="mob-palette-${idx}" class="py-2.5 rounded-xl font-black text-xs border border-slate-200 bg-slate-50 text-slate-700 active:scale-95 transition flex flex-col items-center justify-center">
+                            <span>${idx + 1}</span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <button type="button" onclick="confirmSubmitExam()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-black text-sm shadow-lg shadow-indigo-500/25 active:scale-95 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> NỘP BÀI THI NGAY
+                </button>
+            </div>
         </div>
     </form>`;
 
@@ -2100,7 +2224,9 @@ async function initAdminPage() {
 // KHỞI CHẠY THEO TRANG
 // ==========================================================
 document.addEventListener('DOMContentLoaded', async () => {
+    updateDeviceClasses();
     renderHeader();
+    renderMobileBottomNav();
     renderFlash();
     renderFooter();
 
