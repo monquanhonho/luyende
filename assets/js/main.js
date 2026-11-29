@@ -397,10 +397,6 @@ function renderHomeLeaderboard(container, allAttempts, subList, activeCode = '')
         return { title: '🚀 Thí Sinh Triển Vọng', bg: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
     };
 
-    const top1 = ranked[0];
-    const top2 = ranked[1];
-    const top3 = ranked[2];
-
     const filterTabsHtml = `
     <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/60">
         <button type="button" onclick="switchHomeLeaderboard('')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${!activeCode ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'}">
@@ -415,201 +411,99 @@ function renderHomeLeaderboard(container, allAttempts, subList, activeCode = '')
     let bodyHtml = '';
     if (ranked.length === 0) {
         bodyHtml = `
-        <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 rounded-3xl border border-indigo-500/20 p-10 text-center text-white shadow-xl relative overflow-hidden">
-            <div class="w-16 h-16 rounded-2xl bg-amber-400/20 border border-amber-400/30 text-amber-300 flex items-center justify-center mx-auto text-2xl mb-3 shadow-lg">
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-8 text-center shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto text-2xl mb-3 shadow-sm border border-amber-100">
                 <i class="fa-solid fa-trophy"></i>
             </div>
-            <h3 class="text-base sm:text-lg font-black text-white">Chưa có bài thi nào ghi danh trên bảng vàng ${activeCode ? 'môn này' : ''}!</h3>
-            <p class="text-xs text-slate-300 mt-1 max-w-md mx-auto">Hãy là học sinh đầu tiên nộp bài để bước lên bục vinh quang Thủ Khoa dẫn đầu toàn trường.</p>
-            <a href="#examsContainer" class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-xs shadow-lg transition">
-                <i class="fa-solid fa-bolt"></i> Chọn đề thi bên dưới để làm bài ngay
+            <h3 class="text-base font-extrabold text-slate-800">Chưa có bài thi nào trên bảng xếp hạng ${activeCode ? 'môn này' : ''}!</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Hãy là học sinh đầu tiên nộp bài để bước lên vị trí dẫn đầu toàn trường.</p>
+            <a href="#examsContainer" class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">
+                <i class="fa-solid fa-pen-to-square"></i> Chọn đề thi bên dưới để làm bài ngay
             </a>
         </div>`;
     } else {
-        const renderTopCard = (st, rank) => {
-            if (!st) return `<div class="hidden md:block"></div>`;
-            const initial = (st.user.fullname || 'U').charAt(0).toUpperCase();
-            
-            if (rank === 1) {
-                return `
-                <div class="order-1 md:order-2 md:-translate-y-3 z-20">
-                    <div class="relative rounded-3xl bg-gradient-to-b from-amber-500/20 via-slate-900/90 to-slate-950 border-2 border-amber-400/90 p-6 sm:p-7 text-center shadow-2xl glow-gold animate-gold-shine backdrop-blur-xl transition duration-300 hover:scale-[1.02]">
-                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-[11px] px-3.5 py-0.5 rounded-full uppercase tracking-wider shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-                            <i class="fa-solid fa-crown text-amber-800"></i> Quán Quân • Thủ Khoa
-                        </div>
-                        <div class="mt-2 mb-3">
-                            <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-600 p-1 ring-4 ring-amber-400/70 shadow-[0_0_25px_rgba(251,191,36,0.5)] flex items-center justify-center">
-                                <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-2xl font-black text-amber-300">
-                                    ${esc(initial)}
-                                </div>
-                            </div>
-                        </div>
-                        <h3 class="font-black text-white text-base sm:text-lg truncate px-2" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
-                        <div class="text-xs text-amber-200/80 font-semibold mt-0.5">${esc(st.user.class_name || 'Học sinh')}</div>
-                        
-                        <div class="my-4 py-3 px-4 rounded-2xl bg-amber-500/10 border border-amber-400/30">
-                            <div class="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-400">
-                                ${st.bestScore.toFixed(2)}<span class="text-xs font-bold text-amber-300/80 ml-1">/10</span>
-                            </div>
-                            <div class="text-[11px] font-semibold text-amber-200/80 mt-0.5 flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-star text-amber-400 text-[10px]"></i> Điểm cao nhất
-                            </div>
-                        </div>
-
-                        <div class="pt-2.5 border-t border-white/10 flex items-center justify-around text-xs font-semibold text-slate-300">
-                            <span><i class="fa-solid fa-book-open text-amber-400"></i> ${st.attemptsCount} đề thi</span>
-                            <span><i class="fa-regular fa-clock text-amber-400"></i> ${formatTimeShort(st.bestTime)}</span>
-                        </div>
-                    </div>
-                </div>`;
-            } else if (rank === 2) {
-                return `
-                <div class="order-2 md:order-1 z-10">
-                    <div class="relative rounded-3xl bg-gradient-to-b from-slate-300/15 via-slate-900/85 to-slate-950 border border-slate-300/60 p-5 sm:p-6 text-center shadow-xl glow-silver backdrop-blur-xl transition duration-300 hover:scale-[1.02]">
-                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-200 text-slate-900 font-extrabold text-[10px] px-3 py-0.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap">
-                            <i class="fa-solid fa-medal text-slate-700"></i> Hạng 2 • Á Khoa 1
-                        </div>
-                        <div class="mt-2 mb-3">
-                            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-slate-300 via-white to-slate-400 p-0.5 ring-4 ring-slate-300/60 shadow-[0_0_20px_rgba(203,213,225,0.35)] flex items-center justify-center">
-                                <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-xl font-black text-slate-100">
-                                    ${esc(initial)}
-                                </div>
-                            </div>
-                        </div>
-                        <h3 class="font-extrabold text-white text-sm sm:text-base truncate px-2" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
-                        <div class="text-xs text-slate-400 font-medium mt-0.5">${esc(st.user.class_name || 'Học sinh')}</div>
-                        
-                        <div class="my-3 py-2.5 px-3 rounded-2xl bg-white/5 border border-white/10">
-                            <div class="text-2xl sm:text-3xl font-black text-white">
-                                ${st.bestScore.toFixed(2)}<span class="text-xs font-bold text-slate-400 ml-1">/10</span>
-                            </div>
-                            <div class="text-[10px] font-semibold text-slate-400 mt-0.5">Điểm cao nhất</div>
-                        </div>
-
-                        <div class="pt-2.5 border-t border-white/10 flex items-center justify-around text-xs font-semibold text-slate-400">
-                            <span><i class="fa-solid fa-book-open text-slate-300"></i> ${st.attemptsCount} đề</span>
-                            <span><i class="fa-regular fa-clock text-slate-300"></i> ${formatTimeShort(st.bestTime)}</span>
-                        </div>
-                    </div>
-                </div>`;
-            } else {
-                return `
-                <div class="order-3 md:order-3 z-10">
-                    <div class="relative rounded-3xl bg-gradient-to-b from-orange-500/15 via-slate-900/85 to-slate-950 border border-orange-400/60 p-5 sm:p-6 text-center shadow-xl glow-bronze backdrop-blur-xl transition duration-300 hover:scale-[1.02]">
-                        <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold text-[10px] px-3 py-0.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap">
-                            <i class="fa-solid fa-award text-orange-200"></i> Hạng 3 • Á Khoa 2
-                        </div>
-                        <div class="mt-2 mb-3">
-                            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-orange-400 via-amber-300 to-orange-600 p-0.5 ring-4 ring-orange-400/60 shadow-[0_0_20px_rgba(251,146,60,0.35)] flex items-center justify-center">
-                                <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-xl font-black text-orange-200">
-                                    ${esc(initial)}
-                                </div>
-                            </div>
-                        </div>
-                        <h3 class="font-extrabold text-white text-sm sm:text-base truncate px-2" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
-                        <div class="text-xs text-orange-300/80 font-medium mt-0.5">${esc(st.user.class_name || 'Học sinh')}</div>
-                        
-                        <div class="my-3 py-2.5 px-3 rounded-2xl bg-orange-500/10 border border-orange-500/20">
-                            <div class="text-2xl sm:text-3xl font-black text-orange-200">
-                                ${st.bestScore.toFixed(2)}<span class="text-xs font-bold text-orange-400 ml-1">/10</span>
-                            </div>
-                            <div class="text-[10px] font-semibold text-orange-300/70 mt-0.5">Điểm cao nhất</div>
-                        </div>
-
-                        <div class="pt-2.5 border-t border-white/10 flex items-center justify-around text-xs font-semibold text-slate-400">
-                            <span><i class="fa-solid fa-book-open text-orange-400"></i> ${st.attemptsCount} đề</span>
-                            <span><i class="fa-regular fa-clock text-orange-400"></i> ${formatTimeShort(st.bestTime)}</span>
-                        </div>
-                    </div>
-                </div>`;
-            }
-        };
-
-        const restList = ranked.slice(3, 8); // Top 4 đến Top 8
+        const topList = ranked.slice(0, 10); // Hiển thị Top 10 trực tiếp
 
         bodyHtml = `
-        <div class="space-y-6">
-            <!-- Sân Khấu Vinh Quang Top 3 (Podium) -->
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 border border-indigo-500/25 p-6 sm:p-8 text-white shadow-2xl">
-                <!-- Ambient Lighting Glows -->
-                <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-96 h-64 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-16 right-0 w-80 h-64 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="text-center mb-6 relative z-10">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-widest">
-                        <i class="fa-solid fa-sparkles text-xs"></i> Bục Vinh Quang Thủ Khoa <i class="fa-solid fa-sparkles text-xs"></i>
-                    </span>
-                    <h3 class="text-lg sm:text-xl font-black text-white mt-1">Top 3 Thí Sinh Dẫn Đầu</h3>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-center relative z-10 max-w-4xl mx-auto pt-2">
-                    ${renderTopCard(top2, 2)}
-                    ${renderTopCard(top1, 1)}
-                    ${renderTopCard(top3, 3)}
-                </div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <h4 class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-medal text-amber-500"></i> Bảng Xếp Hạng Thành Tích Cao Nhất
+                </h4>
+                <a href="leaderboard.html${activeCode ? '?subject=' + encodeURIComponent(activeCode) : ''}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 group">
+                    Xem tất cả học sinh <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-0.5"></i>
+                </a>
             </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-50 text-[11px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70">
+                            <th class="py-3.5 px-4 text-center w-16">Hạng</th>
+                            <th class="py-3.5 px-4">Học Sinh</th>
+                            <th class="py-3.5 px-3 text-center">Đã luyện</th>
+                            <th class="py-3.5 px-3 text-center">Điểm cao nhất</th>
+                            <th class="py-3.5 px-3 text-center">Điểm TB</th>
+                            <th class="py-3.5 px-3 text-center">Thời gian</th>
+                            <th class="py-3.5 px-4 text-right">Danh hiệu</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${topList.map((st, idx) => {
+                            const r = idx + 1;
+                            const isMe = curUser && Number(curUser.id) === Number(st.user.id);
+                            const badge = getBadgeInfo(r, st.bestScore);
+                            const init = (st.user.fullname || 'U').charAt(0).toUpperCase();
 
-            <!-- Bảng xếp hạng từ Top 4 trở đi (nếu có) -->
-            ${restList.length > 0 ? `
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <h4 class="font-extrabold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-list-ol text-indigo-600"></i> Các Vị Trí Tiếp Theo
-                    </h4>
-                    <a href="leaderboard.html${activeCode ? '?subject=' + encodeURIComponent(activeCode) : ''}" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 group">
-                        Xem toàn bộ bảng vàng <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-0.5"></i>
-                    </a>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 border-b border-slate-200/70">
-                                <th class="py-3 px-4 text-center w-14">Hạng</th>
-                                <th class="py-3 px-4">Thí Sinh</th>
-                                <th class="py-3 px-3 text-center">Đã luyện</th>
-                                <th class="py-3 px-3 text-center">Điểm cao nhất</th>
-                                <th class="py-3 px-3 text-center">Thời gian</th>
-                                <th class="py-3 px-4 text-right">Danh hiệu</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            ${restList.map((st, idx) => {
-                                const r = idx + 4;
-                                const isMe = curUser && Number(curUser.id) === Number(st.user.id);
-                                const badge = getBadgeInfo(r, st.bestScore);
-                                const init = (st.user.fullname || 'U').charAt(0).toUpperCase();
-                                return `
-                                <tr class="hover:bg-slate-50/80 transition ${isMe ? 'bg-indigo-50/60 font-bold' : ''}">
-                                    <td class="py-3.5 px-4 text-center font-black text-slate-500">
-                                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">#${r}</span>
-                                    </td>
-                                    <td class="py-3.5 px-4">
-                                        <div class="flex items-center gap-2.5">
-                                            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
-                                                ${esc(init)}
-                                            </div>
-                                            <div>
-                                                <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                                                    ${esc(st.user.fullname)} ${isMe ? '<span class="text-[9px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-extrabold">BẠN</span>' : ''}
-                                                </div>
-                                                <div class="text-[10px] text-slate-400 font-normal">${esc(st.user.class_name || 'Học sinh')}</div>
-                                            </div>
+                            let rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">#${r}</span>`;
+                            let avatarBg = 'bg-gradient-to-tr from-indigo-500 to-purple-600 text-white';
+                            let rowBg = isMe ? 'bg-indigo-50/70 font-semibold' : 'hover:bg-slate-50/80';
+
+                            if (r === 1) {
+                                rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs shadow-sm">👑 1</span>`;
+                                avatarBg = 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black ring-2 ring-amber-300';
+                                if (!isMe) rowBg = 'bg-amber-50/20 hover:bg-amber-50/40';
+                            } else if (r === 2) {
+                                rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-200 text-slate-800 font-black text-xs shadow-sm">🥈 2</span>`;
+                                avatarBg = 'bg-gradient-to-tr from-slate-300 to-slate-400 text-slate-900 font-bold ring-2 ring-slate-200';
+                            } else if (r === 3) {
+                                rankBadge = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-orange-800 font-black text-xs shadow-sm">🥉 3</span>`;
+                                avatarBg = 'bg-gradient-to-tr from-orange-400 to-amber-500 text-white font-bold ring-2 ring-orange-200';
+                            }
+
+                            return `
+                            <tr class="transition ${rowBg}">
+                                <td class="py-3.5 px-4 text-center">${rankBadge}</td>
+                                <td class="py-3.5 px-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full ${avatarBg} text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                            ${esc(init)}
                                         </div>
-                                    </td>
-                                    <td class="py-3.5 px-3 text-center font-bold text-slate-700">${st.attemptsCount} đề</td>
-                                    <td class="py-3.5 px-3 text-center font-black text-emerald-600 text-sm">${st.bestScore.toFixed(2)}</td>
-                                    <td class="py-3.5 px-3 text-center text-slate-500 font-medium">${formatTimeShort(st.bestTime)}</td>
-                                    <td class="py-3.5 px-4 text-right">
-                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-bold border ${badge.bg}">
-                                            ${badge.title}
-                                        </span>
-                                    </td>
-                                </tr>`;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            </div>` : ''}
+                                        <div>
+                                            <div class="font-extrabold text-slate-900 flex items-center gap-1.5 text-xs sm:text-sm">
+                                                ${esc(st.user.fullname)} ${isMe ? '<span class="text-[9px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-extrabold">BẠN</span>' : ''}
+                                            </div>
+                                            <div class="text-[11px] text-slate-400 font-normal">${esc(st.user.class_name || 'Học sinh')}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-3 text-center font-bold text-slate-700">${st.attemptsCount} đề</td>
+                                <td class="py-3.5 px-3 text-center">
+                                    <span class="inline-block px-2.5 py-1 rounded-xl ${r === 1 ? 'bg-amber-100 text-amber-900 font-black text-sm border border-amber-300' : (st.bestScore >= 9.0 ? 'bg-emerald-50 text-emerald-700 font-black text-sm border border-emerald-200' : 'font-extrabold text-slate-800')}">
+                                        ${st.bestScore.toFixed(2)}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-3 text-center font-bold text-slate-600">${st.avgScore.toFixed(2)}</td>
+                                <td class="py-3.5 px-3 text-center text-slate-500 font-medium">${formatTimeShort(st.bestTime)}</td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold border ${badge.bg}">
+                                        ${badge.title}
+                                    </span>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
         </div>`;
     }
 
@@ -623,7 +517,7 @@ function renderHomeLeaderboard(container, allAttempts, subList, activeCode = '')
                     </span>
                     <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold uppercase animate-pulse border border-rose-200">Trực tiếp</span>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Vinh Danh Thủ Khoa &amp; Top Điểm Cao 2026</h2>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Bảng Xếp Hạng Học Sinh 2026</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Xếp hạng theo điểm số cao nhất và thời gian làm bài của học sinh</p>
             </div>
             ${filterTabsHtml}
@@ -2462,141 +2356,38 @@ async function initLeaderboardPage() {
                     <i class="fa-solid fa-crown text-amber-500"></i> Bảng Vàng Đua Top THPT Quốc Gia 2026
                 </div>
                 <h1 class="text-3xl sm:text-4xl font-black text-slate-900">Bảng Vàng Đua Top Học Sinh</h1>
-                <p class="text-slate-500 text-sm mt-2">Vinh danh các thủ khoa có thành tích luyện đề xuất sắc nhất • ${subTitle}</p>
+                <p class="text-slate-500 text-sm mt-2">Vinh danh các học sinh có thành tích luyện đề xuất sắc nhất • ${subTitle}</p>
             </div>
             ${tabsHtml}
-            <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 rounded-3xl border border-indigo-500/20 p-12 text-center text-white shadow-xl relative overflow-hidden">
-                <div class="w-20 h-20 rounded-3xl bg-amber-400/20 border border-amber-400/30 text-amber-300 flex items-center justify-center mx-auto text-3xl mb-4 shadow-lg">
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-sm">
+                <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto text-2xl mb-3 shadow-sm border border-amber-100">
                     <i class="fa-solid fa-trophy"></i>
                 </div>
-                <h3 class="text-xl font-extrabold text-white">Chưa có bài thi nào được ghi nhận trên bảng vàng ${subTitle}!</h3>
-                <p class="text-sm text-slate-300 max-w-md mx-auto mt-2 leading-relaxed">
-                    Hãy là học sinh đầu tiên nộp bài để bước lên bục vinh quang dẫn đầu toàn hệ thống.
+                <h3 class="text-lg font-extrabold text-slate-800">Chưa có bài thi nào trên bảng xếp hạng ${subTitle}!</h3>
+                <p class="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
+                    Hãy là học sinh đầu tiên nộp bài để bước lên vị trí dẫn đầu toàn hệ thống.
                 </p>
-                <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 font-black text-sm shadow-lg transition">
-                    <i class="fa-solid fa-fire"></i> Vào Luyện Đề Để Chiếm Top 1 Ngay
+                <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="inline-flex items-center gap-2 mt-5 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition">
+                    <i class="fa-solid fa-pen-to-square"></i> Vào Luyện Đề Để Chiếm Top 1 Ngay
                 </a>
             </div>
         </div>`;
         return;
     }
 
-    const top1 = ranked[0];
-    const top2 = ranked[1];
-    const top3 = ranked[2];
-
-    const renderTopCard = (st, rank) => {
-        if (!st) return `<div class="hidden md:block"></div>`;
-        const initial = (st.user.fullname || 'U').charAt(0).toUpperCase();
-
-        if (rank === 1) {
-            return `
-            <div class="order-1 md:order-2 md:-translate-y-4 z-20">
-                <div class="relative rounded-3xl bg-gradient-to-b from-amber-500/25 via-slate-900/90 to-slate-950 border-2 border-amber-400/90 p-7 sm:p-8 text-center shadow-2xl glow-gold animate-gold-shine backdrop-blur-xl transition duration-300 hover:scale-[1.02]">
-                    <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-xs px-4 py-1 rounded-full uppercase tracking-wider shadow-lg flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="fa-solid fa-crown text-amber-800"></i> Quán Quân • Thủ Khoa
-                    </div>
-                    <div class="mt-2 mb-4">
-                        <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-600 p-1 ring-4 ring-amber-400/80 shadow-[0_0_30px_rgba(251,191,36,0.6)] flex items-center justify-center">
-                            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-3xl font-black text-amber-300">
-                                ${esc(initial)}
-                            </div>
-                        </div>
-                    </div>
-                    <h3 class="font-black text-white text-lg sm:text-xl truncate px-2" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
-                    <div class="text-xs text-amber-200/80 font-semibold mt-1">${esc(st.user.class_name || 'Học sinh')}</div>
-                    
-                    <div class="my-5 py-3.5 px-4 rounded-2xl bg-amber-500/10 border border-amber-400/30">
-                        <div class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-200 to-yellow-400">
-                            ${st.bestScore.toFixed(2)}<span class="text-sm font-bold text-amber-300/80 ml-1">/10</span>
-                        </div>
-                        <div class="text-xs font-semibold text-amber-200/80 mt-1 flex items-center justify-center gap-1">
-                            <i class="fa-solid fa-star text-amber-400"></i> Điểm cao nhất
-                        </div>
-                    </div>
-
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-around text-xs font-semibold text-slate-300">
-                        <span><i class="fa-solid fa-book-open text-amber-400"></i> ${st.attemptsCount} đề thi</span>
-                        <span><i class="fa-regular fa-clock text-amber-400"></i> ${formatTimeShort(st.bestTime)}</span>
-                    </div>
-                </div>
-            </div>`;
-        } else if (rank === 2) {
-            return `
-            <div class="order-2 md:order-1 z-10">
-                <div class="relative rounded-3xl bg-gradient-to-b from-slate-300/15 via-slate-900/85 to-slate-950 border border-slate-300/60 p-6 sm:p-7 text-center shadow-xl glow-silver backdrop-blur-xl transition duration-300 hover:scale-[1.02]">
-                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-slate-200 text-slate-900 font-extrabold text-[11px] px-3.5 py-0.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap">
-                        <i class="fa-solid fa-medal text-slate-700"></i> Hạng 2 • Á Khoa 1
-                    </div>
-                    <div class="mt-2 mb-3">
-                        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-slate-300 via-white to-slate-400 p-0.5 ring-4 ring-slate-300/70 shadow-[0_0_20px_rgba(203,213,225,0.4)] flex items-center justify-center">
-                            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-2xl font-black text-slate-100">
-                                ${esc(initial)}
-                            </div>
-                        </div>
-                    </div>
-                    <h3 class="font-extrabold text-white text-base sm:text-lg truncate px-2" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
-                    <div class="text-xs text-slate-400 font-medium mt-1">${esc(st.user.class_name || 'Học sinh')}</div>
-                    
-                    <div class="my-4 py-3 px-3 rounded-2xl bg-white/5 border border-white/10">
-                        <div class="text-3xl sm:text-4xl font-black text-white">
-                            ${st.bestScore.toFixed(2)}<span class="text-xs font-bold text-slate-400 ml-1">/10</span>
-                        </div>
-                        <div class="text-xs font-semibold text-slate-400 mt-0.5">Điểm cao nhất</div>
-                    </div>
-
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-around text-xs font-semibold text-slate-400">
-                        <span><i class="fa-solid fa-book-open text-slate-300"></i> ${st.attemptsCount} đề</span>
-                        <span><i class="fa-regular fa-clock text-slate-300"></i> ${formatTimeShort(st.bestTime)}</span>
-                    </div>
-                </div>
-            </div>`;
-        } else {
-            return `
-            <div class="order-3 md:order-3 z-10">
-                <div class="relative rounded-3xl bg-gradient-to-b from-orange-500/15 via-slate-900/85 to-slate-950 border border-orange-400/60 p-6 sm:p-7 text-center shadow-xl glow-bronze backdrop-blur-xl transition duration-300 hover:scale-[1.02]">
-                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold text-[11px] px-3.5 py-0.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1 whitespace-nowrap">
-                        <i class="fa-solid fa-award text-orange-200"></i> Hạng 3 • Á Khoa 2
-                    </div>
-                    <div class="mt-2 mb-3">
-                        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-orange-400 via-amber-300 to-orange-600 p-0.5 ring-4 ring-orange-400/70 shadow-[0_0_20px_rgba(251,146,60,0.4)] flex items-center justify-center">
-                            <div class="w-full h-full rounded-full bg-slate-950 flex items-center justify-center text-2xl font-black text-orange-200">
-                                ${esc(initial)}
-                            </div>
-                        </div>
-                    </div>
-                    <h3 class="font-extrabold text-white text-base sm:text-lg truncate px-2" title="${esc(st.user.fullname)}">${esc(st.user.fullname)}</h3>
-                    <div class="text-xs text-orange-300/80 font-medium mt-1">${esc(st.user.class_name || 'Học sinh')}</div>
-                    
-                    <div class="my-4 py-3 px-3 rounded-2xl bg-orange-500/10 border border-orange-500/20">
-                        <div class="text-3xl sm:text-4xl font-black text-orange-200">
-                            ${st.bestScore.toFixed(2)}<span class="text-xs font-bold text-orange-400 ml-1">/10</span>
-                        </div>
-                        <div class="text-xs font-semibold text-orange-300/70 mt-0.5">Điểm cao nhất</div>
-                    </div>
-
-                    <div class="pt-3 border-t border-white/10 flex items-center justify-around text-xs font-semibold text-slate-400">
-                        <span><i class="fa-solid fa-book-open text-orange-400"></i> ${st.attemptsCount} đề</span>
-                        <span><i class="fa-regular fa-clock text-orange-400"></i> ${formatTimeShort(st.bestTime)}</span>
-                    </div>
-                </div>
-            </div>`;
-        }
-    };
-
     container.innerHTML = `
-    <div class="space-y-8">
+    <div class="space-y-6">
         <!-- Tiêu đề Header -->
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 text-xs font-bold mb-2">
                     <i class="fa-solid fa-crown text-amber-500"></i> Bảng Vàng Đua Top THPT Quốc Gia 2026
                 </div>
-                <h1 class="text-3xl font-black text-slate-900">Bảng Xếp Hạng Đua Top Học Sinh</h1>
-                <p class="text-slate-500 text-sm mt-1">Vinh danh những gương mặt xuất sắc dẫn đầu phòng luyện đề • ${subTitle}</p>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Bảng Xếp Hạng Đua Top Học Sinh</h1>
+                <p class="text-slate-500 text-xs sm:text-sm mt-0.5">Vinh danh những gương mặt xuất sắc dẫn đầu phòng luyện đề • ${subTitle}</p>
             </div>
             <div class="flex items-center gap-3">
-                <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+                <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square"></i> Vào Luyện Đề Để Đua Top
                 </a>
             </div>
@@ -2604,60 +2395,40 @@ async function initLeaderboardPage() {
 
         ${tabsHtml}
 
-        <!-- Sân Khấu Vinh Quang Top 3 (Podium) -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 border border-indigo-500/25 p-6 sm:p-10 text-white shadow-2xl">
-            <!-- Ambient Lighting Glows -->
-            <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-[500px] h-72 bg-amber-400/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-20 right-0 w-96 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="text-center mb-8 relative z-10">
-                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-300 text-xs font-extrabold uppercase tracking-widest">
-                    <i class="fa-solid fa-sparkles"></i> Bục Vinh Quang Thủ Khoa <i class="fa-solid fa-sparkles"></i>
-                </span>
-                <h2 class="text-xl sm:text-2xl font-black text-white mt-1.5">Top 3 Thí Sinh Xuất Sắc Nhất</h2>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-center relative z-10 max-w-4xl mx-auto pt-2">
-                ${renderTopCard(top2, 2)}
-                ${renderTopCard(top1, 1)}
-                ${renderTopCard(top3, 3)}
-            </div>
-        </div>
-
         <!-- Banner vị trí của học sinh hiện tại (nếu đã đăng nhập) -->
         ${curUser ? `
-        <div class="p-5 rounded-3xl border ${myRankIdx >= 0 ? 'bg-indigo-50/80 border-indigo-200' : 'bg-slate-50 border-slate-200'} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+        <div class="p-4 sm:p-5 rounded-3xl border ${myRankIdx >= 0 ? 'bg-indigo-50/80 border-indigo-200' : 'bg-slate-50 border-slate-200'} flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
             <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl ${myRankIdx >= 0 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'bg-slate-200 text-slate-500'} flex items-center justify-center font-black text-lg">
+                <div class="w-11 h-11 rounded-2xl ${myRankIdx >= 0 ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' : 'bg-slate-200 text-slate-500'} flex items-center justify-center font-black text-base shrink-0">
                     ${myRankIdx >= 0 ? `#${myRankIdx + 1}` : '<i class="fa-solid fa-user-clock"></i>'}
                 </div>
                 <div>
                     <div class="text-xs font-bold ${myRankIdx >= 0 ? 'text-indigo-900' : 'text-slate-700'}">
                         ${esc(curUser.fullname)} • <span class="font-normal text-slate-500">${esc(curUser.class_name || 'Học sinh')}</span>
                     </div>
-                    <div class="text-sm font-extrabold text-slate-900 mt-0.5">
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">
                         ${myRankIdx >= 0
                             ? `Bạn đang xếp hạng <strong class="text-indigo-600">#${myRankIdx + 1}</strong> • Điểm cao nhất: <strong class="text-emerald-600">${myRankItem.bestScore.toFixed(2)}</strong> • Đã hoàn thành ${myRankItem.attemptsCount} đề thi`
                             : `Bạn chưa hoàn thành đề thi nào trong mục ${subTitle}. Hãy bắt đầu làm bài ngay để ghi tên lên bảng vàng!`}
                     </div>
                 </div>
             </div>
-            <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-indigo-700 font-bold text-xs transition shrink-0 flex items-center gap-1.5 shadow-sm">
+            <a href="index.html${curSub ? '?subject=' + encodeURIComponent(curSub) : ''}" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 text-indigo-700 font-bold text-xs transition shrink-0 flex items-center gap-1.5 shadow-sm">
                 <i class="fa-solid fa-bolt text-amber-500"></i> ${myRankIdx >= 0 ? 'Luyện thêm để nâng hạng' : 'Bắt đầu đua top ngay'}
             </a>
         </div>` : ''}
 
         <!-- Toàn bộ danh sách Bảng xếp hạng -->
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div>
-                    <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+                    <h3 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
                         <i class="fa-solid fa-ranking-star text-indigo-600"></i> Danh Sách Xếp Hạng Đầy Đủ
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">Cập nhật theo thời gian thực kết quả thi của toàn bộ học sinh</p>
                 </div>
                 <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs border border-indigo-100">
-                    Tổng cộng: ${ranked.length} học sinh
+                    Tổng: ${ranked.length} học sinh
                 </span>
             </div>
             <div class="overflow-x-auto">
@@ -2681,16 +2452,27 @@ async function initLeaderboardPage() {
                             const init = (st.user.fullname || 'U').charAt(0).toUpperCase();
 
                             let rankPill = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">#${r}</span>`;
-                            if (r === 1) rankPill = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 font-black text-sm shadow-sm">👑 1</span>`;
-                            else if (r === 2) rankPill = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-200 text-slate-800 font-black text-sm shadow-sm">🥈 2</span>`;
-                            else if (r === 3) rankPill = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-orange-800 font-black text-sm shadow-sm">🥉 3</span>`;
+                            let avatarBg = 'bg-gradient-to-tr from-indigo-500 to-purple-600 text-white';
+                            let rowBg = isMe ? 'bg-indigo-50/70 font-semibold' : 'hover:bg-slate-50/80';
+
+                            if (r === 1) {
+                                rankPill = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-xs shadow-sm">👑 1</span>`;
+                                avatarBg = 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950 font-black ring-2 ring-amber-300';
+                                if (!isMe) rowBg = 'bg-amber-50/25 hover:bg-amber-50/40';
+                            } else if (r === 2) {
+                                rankPill = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-200 text-slate-800 font-black text-xs shadow-sm">🥈 2</span>`;
+                                avatarBg = 'bg-gradient-to-tr from-slate-300 to-slate-400 text-slate-900 font-bold ring-2 ring-slate-200';
+                            } else if (r === 3) {
+                                rankPill = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-orange-100 text-orange-800 font-black text-xs shadow-sm">🥉 3</span>`;
+                                avatarBg = 'bg-gradient-to-tr from-orange-400 to-amber-500 text-white font-bold ring-2 ring-orange-200';
+                            }
 
                             return `
-                            <tr class="hover:bg-slate-50/80 transition ${isMe ? 'bg-indigo-50/70 font-semibold' : ''}">
+                            <tr class="transition ${rowBg}">
                                 <td class="py-4 px-4 text-center">${rankPill}</td>
                                 <td class="py-4 px-4">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-full ${r === 1 ? 'bg-gradient-to-tr from-amber-400 to-amber-600 text-slate-950' : (r === 2 ? 'bg-slate-300 text-slate-900' : (r === 3 ? 'bg-orange-400 text-white' : 'bg-gradient-to-tr from-indigo-500 to-purple-600 text-white'))} font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+                                        <div class="w-9 h-9 rounded-full ${avatarBg} text-xs flex items-center justify-center shrink-0 shadow-sm">
                                             ${esc(init)}
                                         </div>
                                         <div>
@@ -2703,7 +2485,7 @@ async function initLeaderboardPage() {
                                 </td>
                                 <td class="py-4 px-3 text-center font-bold text-slate-700">${st.attemptsCount} đề</td>
                                 <td class="py-4 px-3 text-center">
-                                    <span class="inline-block px-2.5 py-1 rounded-xl ${st.bestScore >= 9.0 ? 'bg-emerald-50 text-emerald-700 font-black text-sm border border-emerald-200' : 'font-extrabold text-slate-800'}">
+                                    <span class="inline-block px-2.5 py-1 rounded-xl ${r === 1 ? 'bg-amber-100 text-amber-900 font-black text-sm border border-amber-300' : (st.bestScore >= 9.0 ? 'bg-emerald-50 text-emerald-700 font-black text-sm border border-emerald-200' : 'font-extrabold text-slate-800')}">
                                         ${st.bestScore.toFixed(2)}
                                     </span>
                                 </td>
