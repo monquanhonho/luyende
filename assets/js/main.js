@@ -91,7 +91,8 @@ function getSubjectBadgeStyle(code) {
         TOAN: { bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', badge: 'bg-blue-100 text-blue-800', btn: 'bg-blue-600 hover:bg-blue-700', gradient: 'from-blue-600 to-indigo-600', soft_icon: 'bg-blue-100 text-blue-600' },
         ANH: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800', btn: 'bg-emerald-600 hover:bg-emerald-700', gradient: 'from-emerald-500 to-teal-600', soft_icon: 'bg-emerald-100 text-emerald-600' },
         LY: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200', badge: 'bg-amber-100 text-amber-800', btn: 'bg-amber-500 hover:bg-amber-600', gradient: 'from-amber-500 to-orange-600', soft_icon: 'bg-amber-100 text-amber-600' },
-        HOA: { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200', badge: 'bg-rose-100 text-rose-800', btn: 'bg-rose-600 hover:bg-rose-700', gradient: 'from-rose-500 to-pink-600', soft_icon: 'bg-rose-100 text-rose-600' }
+        HOA: { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200', badge: 'bg-rose-100 text-rose-800', btn: 'bg-rose-600 hover:bg-rose-700', gradient: 'from-rose-500 to-pink-600', soft_icon: 'bg-rose-100 text-rose-600' },
+        SINH: { bg: 'bg-teal-50', text: 'text-teal-700', border: 'border-teal-200', badge: 'bg-teal-100 text-teal-800', btn: 'bg-teal-600 hover:bg-teal-700', gradient: 'from-teal-500 to-emerald-600', soft_icon: 'bg-teal-100 text-teal-600' }
     };
     return map[code] || map.TOAN;
 }
@@ -353,7 +354,7 @@ function renderHeader() {
                     </div>
                     <div>
                         <span class="text-xl font-extrabold bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 bg-clip-text text-transparent">EduSmart</span>
-                        <span class="block text-[11px] font-medium text-slate-400 -mt-1">Luyện Đề Toán • Anh • Lý • Hóa</span>
+                        <span class="block text-[11px] font-medium text-slate-400 -mt-1">Luyện Đề Toán • Anh • Lý • Hóa • Sinh</span>
                     </div>
                 </a>
 
@@ -363,6 +364,7 @@ function renderHeader() {
                     ${navLink('index.html?subject=ANH', subParam === 'ANH', '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tiếng Anh')}
                     ${navLink('index.html?subject=LY', subParam === 'LY', '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Vật Lý')}
                     ${navLink('index.html?subject=HOA', subParam === 'HOA', '<span class="w-2 h-2 rounded-full bg-rose-500"></span> Hóa Học')}
+                    ${navLink('index.html?subject=SINH', subParam === 'SINH', '<span class="w-2 h-2 rounded-full bg-teal-500"></span> Sinh Học')}
                                         ${user ? navLink('history.html', page === 'history', '<i class="fa-solid fa-chart-line"></i> Kết Quả Của Tôi') : ''}
                     ${user && user.role === 'admin' ? `
                         <a href="admin.html" class="ml-1 px-4 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 ${page === 'admin' ? 'bg-amber-500 text-white shadow-sm' : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'}">
@@ -449,7 +451,7 @@ function renderFooter() {
                     </div>
                     <div>
                         <span class="font-bold text-slate-800">EduSmart Luyện Đề THPT</span>
-                        <p class="text-xs text-slate-500">Nền tảng ôn luyện trắc nghiệm Toán • Tiếng Anh • Vật Lý • Hóa Học</p>
+                        <p class="text-xs text-slate-500">Nền tảng ôn luyện trắc nghiệm Toán • Tiếng Anh • Vật Lý • Hóa Học • Sinh Học</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500">
@@ -460,6 +462,8 @@ function renderFooter() {
                     <a href="index.html?subject=LY" class="hover:text-amber-600">Đề Vật Lý</a>
                     <span>•</span>
                     <a href="index.html?subject=HOA" class="hover:text-rose-600">Đề Hóa Học</a>
+                    <span>•</span>
+                    <a href="index.html?subject=SINH" class="hover:text-teal-600">Đề Sinh Học</a>
                 </div>
                 <div class="text-xs text-slate-400">
                     &copy; ${new Date().getFullYear()} EduSmart. Thiết kế thân thiện cho Học sinh &amp; Giáo viên.
@@ -722,7 +726,7 @@ async function initIndexPage() {
             </div>
             <div>
                 <div class="font-extrabold text-sm">Tất Cả Môn</div>
-                <div class="text-xs ${selectedSubject === '' ? 'text-indigo-100' : 'text-slate-400'}">4 môn học</div>
+                <div class="text-xs ${selectedSubject === '' ? 'text-indigo-100' : 'text-slate-400'}">${subList.length} môn học</div>
             </div>
         </a>` + subList.map(sub => {
             const active = selectedSubject === sub.code;
