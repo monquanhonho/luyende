@@ -690,7 +690,7 @@ async function initIndexPage() {
                 <div class="grid grid-cols-3 gap-2.5 text-center">
                     <div class="bg-indigo-600/20 border border-indigo-400/30 rounded-2xl p-2.5">
                         <div class="text-lg font-black text-amber-300">${examList.length} Đề</div>
-                        <div class="text-[10px] font-medium text-slate-300">Toán • Anh • Lý • Hóa</div>
+                        <div class="text-[10px] font-medium text-slate-300">Toán • Anh • Lý • Hóa • Sinh</div>
                     </div>
                     <div class="bg-indigo-600/20 border border-indigo-400/30 rounded-2xl p-2.5">
                         <div class="text-lg font-black text-emerald-300">90'</div>
@@ -2476,7 +2476,7 @@ async function initAdminPage() {
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-black uppercase"><i class="fa-solid fa-user-shield"></i> Khu Vực Quản Trị Viên (Admin)</span>
-                <h1 class="text-xl sm:text-3xl font-black mt-2">Quản Lý Kho Đề Toán • Anh • Lý • Hóa</h1>
+                <h1 class="text-xl sm:text-3xl font-black mt-2">Quản Lý Kho Đề Toán • Anh • Lý • Hóa • Sinh</h1>
                 <p class="text-slate-300 text-xs sm:text-sm mt-1">Biên soạn đề thi, cập nhật câu hỏi 2026, theo dõi bảng điểm và giám sát thí sinh.</p>
             </div>
             <div class="flex items-center gap-2">
