@@ -1,6 +1,10 @@
 -- ==========================================================
 -- BỔ SUNG 9 ĐỀ PHÂN HÓA MẠNH 9+ (3 TOÁN, 3 LÝ, 3 HÓA)
 -- ==========================================================
+-- Xóa dữ liệu cũ của các đề 23..31 nếu đã tồn tại để tránh lỗi trùng khóa chính khi chạy lại
+DELETE FROM questions WHERE exam_id BETWEEN 23 AND 31;
+DELETE FROM exams WHERE id BETWEEN 23 AND 31;
+
 INSERT INTO exams (id, subject_id, title, description, duration_minutes, level, is_active) VALUES
 (23, 1, 'Đề Thi Thử THPT Quốc Gia 2026 Môn Toán - Đề Số 08 (Mức Phân Hóa Mạnh 9+)', '22 câu – 90 phút mức Phân Hóa Mạnh 9+: Cực trị hàm hợp, Ứng dụng tích phân tính thể tích & diện tích thực tế, Hình Oxyz cực trị khoảng cách & Xác suất Bayes nâng cao.', 90, 'Phân hóa mạnh', 1),
 (24, 1, 'Đề Thi Thử THPT Quốc Gia 2026 Môn Toán - Đề Số 09 (Mức Phân Hóa Mạnh 9+)', '22 câu – 90 phút mức Phân Hóa Mạnh 9+: Biện luận tham số m, Bài toán tối ưu hóa kinh tế - kỹ thuật, Thể tích khối chóp & lăng trụ góc nhị diện, Oxyz mặt cầu tiếp xúc.', 90, 'Phân hóa mạnh', 1),
