@@ -476,23 +476,63 @@ function renderFooter() {
 // ==========================================================
 // TRANG CHỦ (index.html)
 // ==========================================================
+const EXAM_GROUPS = {
+    A00: { label: 'Khối A00', desc: 'Toán • Lý • Hóa', subjects: ['TOAN', 'LY', 'HOA'] },
+    A01: { label: 'Khối A01', desc: 'Toán • Lý • Anh', subjects: ['TOAN', 'LY', 'ANH'] },
+    B00: { label: 'Khối B00', desc: 'Toán • Hóa • Sinh', subjects: ['TOAN', 'HOA', 'SINH'] },
+    D07: { label: 'Khối D07', desc: 'Toán • Hóa • Anh', subjects: ['TOAN', 'HOA', 'ANH'] },
+    B08: { label: 'Khối B08', desc: 'Toán • Sinh • Anh', subjects: ['TOAN', 'SINH', 'ANH'] },
+    D01: { label: 'Khối D01', desc: 'Toán • Anh', subjects: ['TOAN', 'ANH'] }
+};
+
 async function initIndexPage() {
     const client = getSb();
     const user = getCurrentUser();
     const selectedSubject = getQueryParam('subject').trim();
+    const rawGroup = getQueryParam('group').trim().toUpperCase();
+    const selectedGroup = EXAM_GROUPS[rawGroup] ? rawGroup : '';
+    const groupDef = selectedGroup ? EXAM_GROUPS[selectedGroup] : null;
     const searchQuery = getQueryParam('q').trim();
     const selectedLevel = getQueryParam('level').trim();
 
     document.getElementById('searchInput').value = searchQuery;
     document.getElementById('levelSelect').value = selectedLevel;
-    if (searchQuery || selectedLevel || selectedSubject) {
+    if (searchQuery || selectedLevel || selectedSubject || selectedGroup) {
         document.getElementById('clearFilterBtn').classList.remove('hidden');
+    }
+
+    // Render thanh chọn khối thi (A00, A01, B00, D07, B08, D01)
+    const groupBar = document.getElementById('examGroupBar');
+    if (groupBar) {
+        const buildGroupUrl = (gCode) => {
+            const p = new URLSearchParams();
+            if (gCode) p.set('group', gCode);
+            if (searchQuery) p.set('q', searchQuery);
+            if (selectedLevel) p.set('level', selectedLevel);
+            return 'index.html' + (p.toString() ? '?' + p.toString() : '');
+        };
+        groupBar.innerHTML = `
+            <span class="shrink-0 text-xs font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+                <i class="fa-solid fa-graduation-cap text-indigo-600"></i> Chọn khối thi:
+            </span>
+            <a href="${buildGroupUrl('')}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${!selectedGroup ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">
+                <i class="fa-solid fa-border-all"></i> Tất cả khối
+            </a>
+            ${Object.entries(EXAM_GROUPS).map(([code, info]) => {
+                const active = selectedGroup === code;
+                return `
+                <a href="${buildGroupUrl(code)}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${active ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-extrabold shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40'}">
+                    <span>${esc(info.label)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${esc(info.desc)}</span>
+                </a>`;
+            }).join('')}`;
     }
 
     document.getElementById('filterForm').addEventListener('submit', e => {
         e.preventDefault();
         const params = new URLSearchParams();
         if (selectedSubject) params.set('subject', selectedSubject);
+        if (selectedGroup) params.set('group', selectedGroup);
         const q = document.getElementById('searchInput').value.trim();
         const lvl = document.getElementById('levelSelect').value.trim();
         if (q) params.set('q', q);
@@ -713,11 +753,16 @@ async function initIndexPage() {
         </div>`;
     }
 
-    // Cards chọn môn
+    // Cards chọn môn (lọc theo khối thi nếu đang chọn khối)
+    const visibleSubs = groupDef ? subList.filter(s => groupDef.subjects.includes(s.code)) : subList;
     const subCards = document.getElementById('subjectCardsGrid');
-    subCards.classList.add('animate-tab-switch');
+    const colCount = visibleSubs.length + 1;
+    const lgColsClass = colCount <= 3 ? 'lg:grid-cols-3' : (colCount === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-6');
+    subCards.className = `grid grid-cols-2 sm:grid-cols-3 ${lgColsClass} gap-3 sm:gap-4 animate-tab-switch`;
+
+    const allCardUrl = selectedGroup ? `index.html?group=${encodeURIComponent(selectedGroup)}` : 'index.html';
     subCards.innerHTML = `
-        <a href="index.html" class="col-span-2 sm:col-span-1 group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${selectedSubject === '' ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25' : 'bg-white text-slate-700 border-slate-200/80 shadow-sm'}">
+        <a href="${allCardUrl}" class="col-span-2 sm:col-span-1 group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${selectedSubject === '' ? 'bg-indigo-600 text-white border-indigo-600 shadow-lg shadow-indigo-500/25' : 'bg-white text-slate-700 border-slate-200/80 shadow-sm'}">
             <div class="absolute -right-2 -bottom-2 text-4xl text-slate-300/15 group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 pointer-events-none">
                 <i class="fa-solid fa-layer-group"></i>
             </div>
@@ -725,14 +770,15 @@ async function initIndexPage() {
                 <i class="fa-solid fa-layer-group"></i>
             </div>
             <div>
-                <div class="font-extrabold text-sm">Tất Cả Môn</div>
-                <div class="text-xs ${selectedSubject === '' ? 'text-indigo-100' : 'text-slate-400'}">${subList.length} môn học</div>
+                <div class="font-extrabold text-sm">${groupDef ? esc(groupDef.label) : 'Tất Cả Môn'}</div>
+                <div class="text-xs ${selectedSubject === '' ? 'text-indigo-100' : 'text-slate-400'}">${visibleSubs.length} môn thi</div>
             </div>
-        </a>` + subList.map(sub => {
+        </a>` + visibleSubs.map(sub => {
             const active = selectedSubject === sub.code;
             const st = getSubjectBadgeStyle(sub.code);
+            const subHref = `index.html?subject=${encodeURIComponent(sub.code)}` + (selectedGroup ? `&group=${encodeURIComponent(selectedGroup)}` : '');
             return `
-            <a href="index.html?subject=${encodeURIComponent(sub.code)}" class="group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${active ? 'bg-gradient-to-r ' + st.gradient + ' text-white border-transparent shadow-lg' : 'bg-white text-slate-800 border-slate-200/80 shadow-sm'}">
+            <a href="${subHref}" class="group relative overflow-hidden card-hover p-4 rounded-2xl border transition flex items-center gap-3.5 ${active ? 'bg-gradient-to-r ' + st.gradient + ' text-white border-transparent shadow-lg' : 'bg-white text-slate-800 border-slate-200/80 shadow-sm'}">
                 <div class="absolute -right-2 -bottom-2 text-4xl ${active ? 'text-white/10' : 'text-slate-200/50'} group-hover:scale-125 group-hover:-rotate-12 transition-transform duration-300 pointer-events-none">
                     <i class="fa-solid ${esc(sub.icon)}"></i>
                 </div>
@@ -751,6 +797,7 @@ async function initIndexPage() {
     const filteredExams = examList.filter(e => {
         const s = subById[e.subject_id];
         if (!s) return false;
+        if (groupDef && !groupDef.subjects.includes(s.code)) return false;
         if (selectedSubject && s.code !== selectedSubject) return false;
         if (selectedLevel) {
             if (selectedLevel === 'Phân hóa mạnh') {
