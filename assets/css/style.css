@@ -263,3 +263,93 @@ main.flex-1 {
     background-size: 200% 100%;
     animation: shimmerWave 1.6s infinite;
 }
+
+/* 11. Hero Floating Academic Symbols & Animated Gradient */
+@keyframes floatSymbol {
+    0%, 100% {
+        transform: translateY(0px) translateX(0px) rotate(0deg);
+        opacity: 0.14;
+    }
+    50% {
+        transform: translateY(-18px) translateX(8px) rotate(10deg);
+        opacity: 0.28;
+    }
+}
+
+.hero-float-symbol {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    font-weight: 800;
+    color: rgba(165, 180, 252, 0.25);
+    animation: floatSymbol 7s ease-in-out infinite;
+}
+
+/* 12. Button Light Sweep (Nút bấm ánh sáng lướt) */
+.btn-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-shimmer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.65s ease;
+    pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+    left: 140%;
+}
+
+/* 13. 9+ Card Neon Border Pulse */
+@keyframes roseGlowPulse {
+    0%, 100% {
+        box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.18), 0 0 0 1px rgba(251, 113, 133, 0.35);
+    }
+    50% {
+        box-shadow: 0 16px 32px -4px rgba(225, 29, 72, 0.28), 0 0 16px 2px rgba(244, 63, 94, 0.25);
+    }
+}
+
+.card-9plus-glow {
+    animation: roseGlowPulse 3.5s ease-in-out infinite;
+}
+
+/* 14. Confetti Celebration (Ăn mừng điểm cao >= 8.0) */
+@keyframes confettiDrop {
+    0% {
+        transform: translateY(-20px) rotate(0deg) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(540deg) scale(0.75);
+        opacity: 0;
+    }
+}
+
+.confetti-piece {
+    position: fixed;
+    top: -16px;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    z-index: 9998;
+    pointer-events: none;
+    animation: confettiDrop var(--fall-dur, 2.8s) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* 15. Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

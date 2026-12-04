@@ -226,6 +226,33 @@ function triggerTopProgressBar() {
     }, 40);
 }
 
+// Hiệu ứng thác đổ (staggered animation) cho danh sách thẻ
+function staggerCards(selector) {
+    const cards = document.querySelectorAll(selector);
+    cards.forEach((card, idx) => {
+        card.style.animationDelay = `${Math.min(idx * 45, 450)}ms`;
+    });
+}
+
+// Bắn pháo giấy ăn mừng điểm cao >= 8.0
+function launchCelebrationConfetti() {
+    const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
+    const frag = document.createDocumentFragment();
+    const pieces = [];
+    for (let i = 0; i < 42; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.setProperty('--fall-dur', `${2.2 + Math.random() * 1.4}s`);
+        el.style.animationDelay = `${Math.random() * 0.45}s`;
+        frag.appendChild(el);
+        pieces.push(el);
+    }
+    document.body.appendChild(frag);
+    setTimeout(() => pieces.forEach(p => p.remove()), 4200);
+}
+
 function renderMobileBottomNav() {
     const page = document.body.getAttribute('data-page') || 'index';
     if (page === 'take_exam') {
@@ -866,7 +893,7 @@ async function initIndexPage() {
 
                     if (isHighDiff) {
                         return `
-                        <div class="card-hover animate-shine animate-card-enter relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
+                        <div class="card-hover card-9plus-glow animate-shine animate-card-enter relative bg-gradient-to-br from-rose-50/70 via-white to-amber-50/50 rounded-3xl border-2 border-rose-300 hover:border-rose-400 p-5 sm:p-6 flex flex-col justify-between shadow-lg shadow-rose-200/40 ring-1 ring-rose-200/60">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                                     <div class="flex flex-wrap items-center gap-2">
@@ -909,7 +936,7 @@ async function initIndexPage() {
                                         <a href="admin.html?tab=questions&exam_id=${exam.id}" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition" title="Soạn câu hỏi đề này">
                                             <i class="fa-solid fa-pen-to-square text-amber-600"></i> <span class="hidden sm:inline">Soạn câu</span>
                                         </a>` : ''}
-                                    <a href="take_exam.html?id=${exam.id}" class="flex-1 sm:flex-initial px-5 py-3 sm:py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 shadow-rose-500/25">
+                                    <a href="take_exam.html?id=${exam.id}" class="btn-shimmer flex-1 sm:flex-initial px-5 py-3 sm:py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 shadow-rose-500/25">
                                         <i class="fa-solid fa-fire-flame-curved"></i> ${myBest !== undefined ? 'Luyện lại (Mức 9+)' : 'Thử sức mức 9+'}
                                     </a>
                                 </div>
@@ -952,7 +979,7 @@ async function initIndexPage() {
                                     <a href="admin.html?tab=questions&exam_id=${exam.id}" class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition" title="Soạn câu hỏi đề này">
                                         <i class="fa-solid fa-pen-to-square text-amber-600"></i> <span class="hidden sm:inline">Soạn câu</span>
                                     </a>` : ''}
-                                <a href="take_exam.html?id=${exam.id}" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 ${st.btn}">
+                                <a href="take_exam.html?id=${exam.id}" class="btn-shimmer flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2 ${st.btn}">
                                     <i class="fa-solid fa-pen-to-square"></i> ${myBest !== undefined ? 'Luyện lại đề này' : 'Bắt đầu làm bài'}
                                 </a>
                             </div>
@@ -962,6 +989,7 @@ async function initIndexPage() {
             </div>
         </div>`;
     }).join('');
+    staggerCards('#examsContainer .card-hover');
 }
 
 // ==========================================================
@@ -1890,6 +1918,7 @@ async function initResultPage() {
         </div>
     </div>
     <div class="space-y-4">${reviewHtml}</div>`;
+    if (score >= 8.0) launchCelebrationConfetti();
 }
 
 // ==========================================================
